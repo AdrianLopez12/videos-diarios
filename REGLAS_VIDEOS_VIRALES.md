@@ -15,6 +15,7 @@ El prototipo anterior (`segunda_guerra_mundial_hyperframes.mp4`, 100.8 s) **NO c
 5. **Cero narrativa animada:** sin mapas vectoriales en movimiento, sin flechas militares, sin cifras gigantes animadas, sin *camera punch* ni *shake*.
 6. **Ritmo lento y voz monótona:** 100.8 s totales, pausas largas al inicio/final de cada escena y voz a `+0%` sin SFX.
 7. **Barra de progreso engañosa:** todos los nodos de la línea de tiempo se mostraban iluminados desde el segundo 0.
+8. **Imágenes estáticas generadas:** **ESTRICTAMENTE PROHIBIDO** usar imágenes estáticas generadas por IA (JPG/PNG de fondo tipo pintura o fotografía). Todo elemento visual debe ser **animación real en código** (SVG vectoriales animados, geometría CSS/HTML, tipografía cinética, gráficos, partículas, transiciones y escenas construidas en **HyperFrames + GSAP**).
 
 ---
 
