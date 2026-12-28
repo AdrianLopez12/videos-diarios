@@ -1,5 +1,18 @@
 [
   {
+    "id": "avengers-doomsday-5-datos",
+    "title": "Avengers: Doomsday — 5 Datos Secretos",
+    "date": "2026-12-28",
+    "category": "Cine Viral Animado",
+    "duration": "45 s",
+    "resolution": "1080×1920",
+    "size": "10.2 MB",
+    "voice": "es-MX-JorgeNeural (+15%, Edge TTS)",
+    "description": "Video 100% animado en código vectorial SVG/HTML/CSS con HyperFrames (sin imágenes estáticas generadas), subtítulos cinéticos Whisper en la Safe Zone de TikTok y mezcla FFmpeg con SFX a -14 LUFS.",
+    "src": "./videos/avengers_doomsday_5_datos.mp4",
+    "poster": "./videos/avengers_doomsday_poster.jpg"
+  },
+  {
     "id": "ww2-claves-1919-1945",
     "title": "Segunda Guerra Mundial: Claves del Conflicto",
     "date": "2026-12-28",
