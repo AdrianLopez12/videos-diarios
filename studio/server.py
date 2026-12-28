@@ -46,6 +46,12 @@ HAS_HYPERFRAMES = shutil.which("hyperframes") is not None
 DEFAULT_VOICE = "es-EC-AndreaNeural"
 PORT = int(os.environ.get("PORT", "8000"))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+VIDEOS_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "videos"))
+
+import sys as _sys
+if BASE_DIR not in _sys.path:
+    _sys.path.insert(0, BASE_DIR)
+import tiktok_client
 
 _whisper_cache = {}
 
@@ -254,16 +260,22 @@ class StudioHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path == "/api/health":
+            tt = tiktok_client.get_status()
             self._send_json(200, {
                 "ok": True,
                 "edge_tts": HAS_EDGE_TTS,
                 "ffmpeg": HAS_FFMPEG,
                 "whisper": HAS_WHISPER,
                 "hyperframes": HAS_HYPERFRAMES,
+                "tiktok_connected": tt["connected"],
                 "engine": "edge-tts",
             })
             return
-        if self.path == "/":
+        if path == "/api/tiktok/status":
+            return self._handle_tiktok_status()
+        if path == "/api/tiktok/callback":
+            return self._handle_tiktok_callback()
+        if self.path == "/" or self.path.startswith("/?"):
             self.path = "/index.html"
         return super().do_GET()
 
@@ -277,6 +289,16 @@ class StudioHandler(SimpleHTTPRequestHandler):
             return self._handle_subtitles()
         if path == "/api/animate":
             return self._handle_animate()
+        if path == "/api/tiktok/config":
+            return self._handle_tiktok_config()
+        if path == "/api/tiktok/auth-url":
+            return self._handle_tiktok_auth_url()
+        if path == "/api/tiktok/exchange":
+            return self._handle_tiktok_exchange()
+        if path == "/api/tiktok/disconnect":
+            return self._handle_tiktok_disconnect()
+        if path == "/api/tiktok/upload":
+            return self._handle_tiktok_upload()
         self._send_json(404, {"error": "Ruta no encontrada"})
 
     def _handle_tts(self):
@@ -466,16 +488,125 @@ class StudioHandler(SimpleHTTPRequestHandler):
         except Exception as exc:
             self._send_json(500, {"error": f"Error en HyperFrames: {exc}"})
 
+    def _list_repo_videos(self) -> list:
+        items = []
+        if os.path.isdir(VIDEOS_DIR):
+            for fname in sorted(os.listdir(VIDEOS_DIR)):
+                if fname.lower().endswith(".mp4"):
+                    fpath = os.path.join(VIDEOS_DIR, fname)
+                    items.append({
+                        "name": fname,
+                        "size_mb": round(os.path.getsize(fpath) / (1024 * 1024), 2),
+                    })
+        return items
+
+    def _handle_tiktok_status(self):
+        st = tiktok_client.get_status()
+        st["repo_videos"] = self._list_repo_videos()
+        self._send_json(200, st)
+
+    def _handle_tiktok_callback(self):
+        try:
+            st = tiktok_client.exchange_code(self.path)
+            self.send_response(302)
+            self.send_header("Location", "/?tiktok=connected")
+            self.end_headers()
+        except Exception as exc:
+            self._send_json(400, {"error": f"Error en callback OAuth de TikTok: {exc}"})
+
+    def _handle_tiktok_config(self):
+        try:
+            data = self._read_json()
+            st = tiktok_client.save_credentials(
+                client_key=str(data.get("client_key", "")),
+                client_secret=str(data.get("client_secret", "")),
+                redirect_uri=str(data.get("redirect_uri", "")),
+            )
+            st["repo_videos"] = self._list_repo_videos()
+            self._send_json(200, st)
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+
+    def _handle_tiktok_auth_url(self):
+        try:
+            data = self._read_json()
+            scopes = str(data.get("scopes", "user.info.basic,video.upload")).strip() or "user.info.basic,video.upload"
+            self._send_json(200, tiktok_client.build_auth_url(scopes))
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+
+    def _handle_tiktok_exchange(self):
+        try:
+            data = self._read_json()
+            code = str(data.get("code", "")).strip()
+            st = tiktok_client.exchange_code(code)
+            st["repo_videos"] = self._list_repo_videos()
+            self._send_json(200, st)
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+
+    def _handle_tiktok_disconnect(self):
+        st = tiktok_client.disconnect_account()
+        st["repo_videos"] = self._list_repo_videos()
+        self._send_json(200, st)
+
+    def _handle_tiktok_upload(self):
+        try:
+            data = self._read_json()
+            mode = str(data.get("mode", "inbox")).strip() or "inbox"
+            caption = str(data.get("caption", "")).strip()
+            repo_video = str(data.get("repo_video", "")).strip()
+            b64_video = str(data.get("video_base64", "")).strip()
+
+            if repo_video:
+                safe_name = os.path.basename(repo_video)
+                target_path = os.path.join(VIDEOS_DIR, safe_name)
+                if not os.path.isfile(target_path):
+                    self._send_json(404, {"error": f"No se encontró {safe_name} en /videos"})
+                    return
+                res = tiktok_client.upload_video_to_tiktok(target_path, mode=mode, caption=caption)
+                self._send_json(200, res)
+                return
+
+            if b64_video:
+                with tempfile.TemporaryDirectory() as tmp:
+                    mp4_path = os.path.join(tmp, "studio_export.mp4")
+                    raw_bytes = base64.b64decode(b64_video)
+                    # Convert WebM export to TikTok-ready MP4 automatically if needed
+                    is_webm = str(data.get("mime", "")).lower().find("webm") >= 0
+                    if is_webm and HAS_FFMPEG:
+                        webm_path = os.path.join(tmp, "in.webm")
+                        with open(webm_path, "wb") as f:
+                            f.write(raw_bytes)
+                        subprocess.check_call([
+                            "ffmpeg", "-y", "-v", "error", "-i", webm_path,
+                            "-c:v", "libx264", "-preset", "fast", "-crf", "20",
+                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart",
+                            mp4_path,
+                        ])
+                    else:
+                        with open(mp4_path, "wb") as f:
+                            f.write(raw_bytes)
+                    res = tiktok_client.upload_video_to_tiktok(mp4_path, mode=mode, caption=caption)
+                    self._send_json(200, res)
+                    return
+
+            self._send_json(400, {"error": "Selecciona un video de la biblioteca o sube un archivo MP4."})
+        except Exception as exc:
+            self._send_json(500, {"error": f"Error enviando a TikTok: {exc}"})
+
     def log_message(self, format, *args):
         print(f"[VideoDiario] {self.address_string()} - {format % args}")
 
 
 if __name__ == "__main__":
+    tt_init = tiktok_client.get_status()
     print(f"VideoDiario Studio iniciado en http://localhost:{PORT}")
     print(f"  - Edge TTS (voz):          {'ACTIVO' if HAS_EDGE_TTS else 'no instalado'}")
     print(f"  - FFmpeg (recorte):        {'ACTIVO' if HAS_FFMPEG else 'no instalado'}")
     print(f"  - Whisper (subtítulos):    {'ACTIVO' if HAS_WHISPER else 'no instalado'}")
     print(f"  - HyperFrames (animación): {'ACTIVO' if HAS_HYPERFRAMES else 'no instalado'}")
+    print(f"  - TikTok Inbox API:        {'CONECTADO' if tt_init['connected'] else 'listo para vincular (/api/tiktok/status)'}")
     server = ThreadingHTTPServer(("127.0.0.1", PORT), StudioHandler)
     try:
         server.serve_forever()

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+*tiktok_secret*
+*tiktok_token*
+.hyperframes/
