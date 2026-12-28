@@ -374,7 +374,16 @@ class StudioHandler(SimpleHTTPRequestHandler):
                     f.write(base64.b64decode(b64_in))
 
                 model = get_whisper_model(model_name)
-                seg_iter, info = model.transcribe(in_path, language=language, word_timestamps=True)
+                if HAS_FFMPEG:
+                    import numpy as np
+                    raw_pcm = subprocess.check_output([
+                        "ffmpeg", "-v", "error", "-i", in_path,
+                        "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "1", "-ar", "16000", "-"
+                    ])
+                    audio_input = np.frombuffer(raw_pcm, dtype=np.float32)
+                else:
+                    audio_input = in_path
+                seg_iter, info = model.transcribe(audio_input, language=language, word_timestamps=True)
                 segments = []
                 words = []
                 full_text = []
