@@ -11,6 +11,6 @@ Carpeta en línea para almacenar, reproducir y descargar los videos animados dia
 
 | Fecha | Video | Duración | Resolución |
 | --- | --- | --- | --- |
-| 2026-12-28 | [Avengers: Doomsday — 5 Datos Secretos](./videos/avengers_doomsday_5_datos.mp4) | 45 s | 1080×1920 |
+| 2026-12-28 | [Avengers: Doomsday — 5 Datos Secretos](./videos/avengers_doomsday_5_datos.mp4) | 63 s | 1080×1920 |
 | 2026-12-28 | [Segunda Guerra Mundial: Claves del Conflicto](./videos/segunda_guerra_mundial_claves.mp4) | 102 s | 1080×1920 |
 | 2026-12-28 | [Segunda Guerra Mundial (1939–1945)](./videos/segunda_guerra_mundial_animada.mp4) | 69 s | 1080×1920 |
