@@ -1,5 +1,18 @@
 [
   {
+    "id": "roblox-autobus-tiempo-congelado",
+    "title": "El Autobús en el Tiempo Congelado (3D Roblox)",
+    "date": "2026-12-28",
+    "category": "Suspenso 3D Estilizado",
+    "duration": "15 s",
+    "resolution": "1080×1920",
+    "size": "5.4 MB",
+    "voice": "es-MX-JorgeNeural (+6%, -3Hz, Edge TTS)",
+    "description": "Corto vertical de 15 s en animación 3D tipo bloques (Three.js + HyperFrames + GSAP): pueblo congelado bajo la luz de la tarde, autobús escolar amarillo avanzando solo, espejo retrovisor, nota brillante que se escribe sola ('DEJA DE MIRARME POR EL ESPEJO...'), niña que parpadea y sonríe al final y corte seco a negro.",
+    "src": "./videos/roblox_autobus_tiempo_congelado.mp4",
+    "poster": "./videos/roblox_autobus_poster.jpg"
+  },
+  {
     "id": "gta6-secreto-casa-simulacion",
     "title": "GTA 6: El secreto de la casa de 2021",
     "date": "2026-12-28",
