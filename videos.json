@@ -1,5 +1,18 @@
 [
   {
+    "id": "gta6-secreto-casa-simulacion",
+    "title": "GTA 6: El secreto de la casa de 2021",
+    "date": "2026-12-28",
+    "category": "Gaming Viral Animado",
+    "duration": "61 s",
+    "resolution": "1080×1920",
+    "size": "13.8 MB",
+    "voice": "es-MX-JorgeNeural (-2%, Edge TTS con pausas naturales)",
+    "description": "Misterio real poco conocido de GTA 6: la casa amarilla de Belville escondida en una foto del bar Lil' Probe'Inn de San Andreas (2021) cuyo garaje revela un mural de 'ES UNA SIMULACIÓN', notas de J/L y un meteorito. Animación 100% vectorial (17 planos GSAP/HyperFrames), lip-sync real de 4 visemas por energía RMS, synthwave y subtítulos Montserrat Black.",
+    "src": "./videos/gta6_secreto_casa_simulacion.mp4",
+    "poster": "./videos/gta6_poster.jpg"
+  },
+  {
     "id": "avengers-doomsday-5-datos",
     "title": "Avengers: Doomsday — 5 Datos Secretos",
     "date": "2026-12-28",
