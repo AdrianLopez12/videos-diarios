@@ -61,6 +61,7 @@
           <button type="button" data-tab="estilo" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Animación</button>
           <button type="button" data-tab="audio" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Formato</button>
           <button type="button" data-tab="calendario" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Racha</button>
+          <button type="button" data-tab="motores" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Motores</button>
         </div>
 
         <!-- Tab: Guion -->
@@ -367,6 +368,65 @@
             </button>
           </div>
           <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+        </div>
+
+        <!-- Tab: Motores (HyperFrames, FFmpeg, Whisper, Edge TTS) -->
+        <div id="tab-motores" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Motores Locales Instalados</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Estado en vivo reportado por <code>server.py</code> (<code>/api/health</code>).</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
+              <span class="font-medium">HyperFrames</span>
+              <span id="engHyperframes" class="text-[11px] font-mono text-[var(--muted-foreground)]">…</span>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
+              <span class="font-medium">FFmpeg</span>
+              <span id="engFfmpeg" class="text-[11px] font-mono text-[var(--muted-foreground)]">…</span>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
+              <span class="font-medium">Whisper</span>
+              <span id="engWhisper" class="text-[11px] font-mono text-[var(--muted-foreground)]">…</span>
+            </div>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
+              <span class="font-medium">Edge TTS</span>
+              <span id="engEdgeTts" class="text-[11px] font-mono text-[var(--muted-foreground)]">…</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1 border-t border-[var(--border)]">
+            <div class="text-xs font-semibold">Recortar con FFmpeg</div>
+            <input id="cutFileInput" type="file" accept="video/*,audio/*" class="w-full text-xs text-[var(--muted-foreground)]" />
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-xs text-[var(--muted-foreground)]">Inicio (s)
+                <input id="cutStartInput" type="number" step="0.1" min="0" value="0" class="mt-1 w-full px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-xs" />
+              </label>
+              <label class="text-xs text-[var(--muted-foreground)]">Fin (s)
+                <input id="cutEndInput" type="number" step="0.1" min="0.5" value="10" class="mt-1 w-full px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-xs" />
+              </label>
+            </div>
+            <button id="btnFfmpegCut" type="button" class="w-full py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
+              Cortar clip (FFmpeg)
+            </button>
+          </div>
+
+          <div class="space-y-2 pt-1 border-t border-[var(--border)]">
+            <div class="text-xs font-semibold">Subtítulos automáticos con Whisper</div>
+            <input id="whisperFileInput" type="file" accept="audio/*,video/*" class="w-full text-xs text-[var(--muted-foreground)]" />
+            <button id="btnWhisperSubs" type="button" class="w-full py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:opacity-90">
+              Generar subtítulos SRT/VTT (Whisper)
+            </button>
+            <textarea id="whisperSrtOut" rows="4" readonly placeholder="Aquí aparecerán los subtítulos SRT generados..." class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[11px] font-mono text-[var(--foreground)]"></textarea>
+          </div>
+
+          <div class="space-y-2 pt-1 border-t border-[var(--border)]">
+            <div class="text-xs font-semibold">Animación con HyperFrames</div>
+            <button id="btnHyperframesGen" type="button" class="w-full py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+              Generar composición HyperFrames (HTML → MP4)
+            </button>
+          </div>
+          <div id="motoresStatus" class="text-[11px] text-[var(--muted-foreground)]"></div>
         </div>
 
         <!-- Export Status / Result Box -->
@@ -1167,10 +1227,20 @@
       }
 
       async function checkLocalTtsServer() {
+        const setBadge = (id, ok) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = ok ? "ACTIVO" : "No";
+          el.style.color = ok ? "#4ade80" : "";
+        };
         try {
           const res = await fetch("/api/health", { cache: "no-store" });
           if (!res.ok) throw new Error("No health");
           const data = await res.json();
+          setBadge("engHyperframes", !!(data && data.hyperframes));
+          setBadge("engFfmpeg", !!(data && data.ffmpeg));
+          setBadge("engWhisper", !!(data && data.whisper));
+          setBadge("engEdgeTts", !!(data && data.edge_tts));
           if (data && data.ok && data.edge_tts) {
             state.edgeServerReady = true;
             edgeServerStatus.textContent = "Conectado (Gratis)";
@@ -1184,6 +1254,10 @@
             return false;
           }
         } catch {}
+        setBadge("engHyperframes", false);
+        setBadge("engFfmpeg", false);
+        setBadge("engWhisper", false);
+        setBadge("engEdgeTts", false);
         state.edgeServerReady = false;
         edgeServerStatus.textContent = "Modo sin servidor";
         edgeOfflineHint.classList.remove("hidden");
@@ -1767,6 +1841,105 @@
 
       document.getElementById("btnMarkToday").addEventListener("click", () => saveCompletedDay(getTodayKey()));
       btnExport.addEventListener("click", exportVideo);
+
+      // ---------- Motores Locales (FFmpeg / Whisper / HyperFrames) ----------
+      const motoresStatus = document.getElementById("motoresStatus");
+      const fileToBase64 = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const triggerDownloadBase64 = (b64, mime, filename) => {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      };
+
+      document.getElementById("btnFfmpegCut")?.addEventListener("click", async () => {
+        const file = document.getElementById("cutFileInput").files?.[0];
+        if (!file) { motoresStatus.textContent = "Selecciona un archivo de video o audio para cortar."; return; }
+        const start = parseFloat(document.getElementById("cutStartInput").value || "0");
+        const end = parseFloat(document.getElementById("cutEndInput").value || "10");
+        const ext = "." + (file.name.split(".").pop() || "mp4");
+        motoresStatus.textContent = "Recortando con FFmpeg…";
+        try {
+          const b64 = await fileToBase64(file);
+          const res = await fetch("/api/cut", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ media_base64: b64, ext, start, end }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Error en FFmpeg");
+          triggerDownloadBase64(data.media_base64, data.mime, `recorte_${start}-${end}${data.ext}`);
+          motoresStatus.textContent = `Recorte listo (${data.duration} s) descargado.`;
+        } catch (err) {
+          motoresStatus.textContent = "Error: " + err.message;
+        }
+      });
+
+      document.getElementById("btnWhisperSubs")?.addEventListener("click", async () => {
+        const file = document.getElementById("whisperFileInput").files?.[0];
+        if (!file) { motoresStatus.textContent = "Selecciona un audio o video para transcribir."; return; }
+        const ext = "." + (file.name.split(".").pop() || "mp3");
+        motoresStatus.textContent = "Transcribiendo con Whisper (puede tardar unos segundos)…";
+        try {
+          const b64 = await fileToBase64(file);
+          const res = await fetch("/api/subtitles", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ media_base64: b64, ext, language: "es", model: "base" }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Error en Whisper");
+          document.getElementById("whisperSrtOut").value = data.srt || "";
+          if (Array.isArray(data.words) && data.words.length) state.wordTimings = data.words;
+          motoresStatus.textContent = `Listo: ${data.segments?.length || 0} segmentos y ${data.words?.length || 0} palabras sincronizadas.`;
+        } catch (err) {
+          motoresStatus.textContent = "Error: " + err.message;
+        }
+      });
+
+      document.getElementById("btnHyperframesGen")?.addEventListener("click", async () => {
+        const title = document.getElementById("inputTitle")?.value || "VideoDiario Studio";
+        const subtitle = document.getElementById("inputSubtitle")?.value || "HISTORIA ANIMADA";
+        const script = document.getElementById("inputScript")?.value || "";
+        const duration = Math.max(4, Math.min(30, Number(state.duration || 8)));
+        motoresStatus.textContent = "Generando composición con HyperFrames…";
+        try {
+          const res = await fetch("/api/animate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, subtitle, script, duration, render: true }),
+          });
+          const data = await res.json();
+          if (res.ok && data.rendered && data.video_base64) {
+            triggerDownloadBase64(data.video_base64, "video/mp4", "hyperframes_video.mp4");
+            motoresStatus.textContent = "Video MP4 animado con HyperFrames descargado.";
+          } else if (data.html) {
+            const blob = new Blob([data.html], { type: "text/html" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "hyperframes_composition.html";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+            motoresStatus.textContent = "Composición HTML HyperFrames descargada (render local requiere Chromium).";
+          } else {
+            throw new Error(data.error || "Error en HyperFrames");
+          }
+        } catch (err) {
+          motoresStatus.textContent = "Error: " + err.message;
+        }
+      });
 
       // ---------- Init ----------
       populateEdgeVoices();

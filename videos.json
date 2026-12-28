@@ -1,5 +1,18 @@
 [
   {
+    "id": "ww2-claves-1919-1945",
+    "title": "Segunda Guerra Mundial: Claves del Conflicto",
+    "date": "2026-12-28",
+    "category": "Historia Animada",
+    "duration": "102 s",
+    "resolution": "1080×1920",
+    "size": "27.7 MB",
+    "voice": "es-EC-LuisNeural (Edge TTS)",
+    "description": "Episodio 2 en 6 escenas ilustradas: las causas tras Versalles (1919), el frente del Pacífico y Midway (1941–1942), la batalla de Stalingrado (1942–1943), el Día D en Normandía (1944), el fin del conflicto en 1945 y el nuevo orden mundial con la ONU.",
+    "src": "./videos/segunda_guerra_mundial_claves.mp4",
+    "poster": "./videos/ww2_claves_poster.jpg"
+  },
+  {
     "id": "ww2-1939-1945",
     "title": "Segunda Guerra Mundial (1939–1945)",
     "date": "2026-12-28",
