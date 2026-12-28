@@ -1,5 +1,18 @@
 [
   {
+    "id": "vice-city-2027-maletin",
+    "title": "Vice City 2027 — El Maletín (75 s)",
+    "date": "2026-12-28",
+    "category": "Cinemática 3D Thriller",
+    "duration": "75 s",
+    "resolution": "1080×1920",
+    "size": "23.5 MB",
+    "voice": "Multi-voz es-MX-JorgeNeural (narrador, llamada distorsionada y yo del futuro)",
+    "description": "Cinemática 3D estilo Vice City (Three.js + HyperFrames + GSAP) en 5 actos: reloj 11:58 p.m. del 31 dic 2026 con patrullas, persecución nocturna por el bulevar neón con llamada telefónica distorsionada, encuentro en el muelle dorado con lancha rápida y fuegos artificiales, maletín dorado ('BIENVENIDO A 2027') con revelación del yo futuro y plano aéreo con '2027' en llamas.",
+    "src": "./videos/vice_city_2027_maletin.mp4",
+    "poster": "./videos/vice_city_2027_poster.jpg"
+  },
+  {
     "id": "roblox-autobus-tiempo-congelado",
     "title": "El Autobús en el Tiempo Congelado (3D Roblox)",
     "date": "2026-12-28",

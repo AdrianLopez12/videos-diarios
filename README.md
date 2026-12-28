@@ -11,6 +11,7 @@ Carpeta en línea para almacenar, reproducir y descargar los videos animados dia
 
 | Fecha | Video | Duración | Resolución |
 | --- | --- | --- | --- |
+| 2026-12-28 | [Vice City 2027 — El Maletín (75 s)](./videos/vice_city_2027_maletin.mp4) | 75 s | 1080×1920 |
 | 2026-12-28 | [El Autobús en el Tiempo Congelado (3D Roblox)](./videos/roblox_autobus_tiempo_congelado.mp4) | 15 s | 1080×1920 |
 | 2026-12-28 | [GTA 6: El secreto de la casa de 2021](./videos/gta6_secreto_casa_simulacion.mp4) | 61 s | 1080×1920 |
 | 2026-12-28 | [Avengers: Doomsday — 5 Datos Secretos](./videos/avengers_doomsday_5_datos.mp4) | 63 s | 1080×1920 |
