@@ -1,0 +1,15 @@
+[
+  {
+    "id": "ww2-1939-1945",
+    "title": "Segunda Guerra Mundial (1939–1945)",
+    "date": "2026-12-28",
+    "category": "Historia Animada",
+    "duration": "69 s",
+    "resolution": "1080×1920",
+    "size": "27.3 MB",
+    "voice": "es-EC-LuisNeural (Edge TTS)",
+    "description": "Resumen documental animado en 5 escenas: el estallido en 1939, Europa en llamas en 1940, el punto de inflexión en 1942–1943, el Día D en Normandía y el fin de la guerra en 1945.",
+    "src": "./videos/segunda_guerra_mundial_animada.mp4",
+    "poster": "./videos/ww2_poster.jpg"
+  }
+]

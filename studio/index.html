@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoDiario Studio Pro — Videos Animados con Voz IA</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+    .canvas-checker {
+      background-image:
+        linear-gradient(45deg, rgba(128,128,128,0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(128,128,128,0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.08) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base shrink-0">
+          VD
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight truncate">VideoDiario Studio</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">Animación en 3 actos, subtítulos dinámicos y voz en off HD</p>
+        </div>
+      </div>
+
+      <!-- Daily Streak & Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="streakBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
+          <span class="font-medium text-[var(--foreground)]" id="streakText">Racha: 0 días</span>
+          <span class="text-[var(--muted-foreground)]" id="todayStatusText">• Hoy pendiente</span>
+        </div>
+        <button id="btnRandomIdea" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Idea del Día
+        </button>
+        <button id="btnExport" type="button" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
+          <span id="exportBtnLabel">Exportar Video HD</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left Column: Controls -->
+      <section class="lg:col-span-5 space-y-3">
+        <!-- Tab Strip -->
+        <div class="flex overflow-x-auto whitespace-nowrap gap-1 p-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
+          <button type="button" data-tab="contenido" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">Guion</button>
+          <button type="button" data-tab="voz" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Voz IA</button>
+          <button type="button" data-tab="estilo" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Animación</button>
+          <button type="button" data-tab="audio" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Formato</button>
+          <button type="button" data-tab="calendario" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Racha</button>
+        </div>
+
+        <!-- Tab: Guion -->
+        <div id="tab-contenido" class="tab-panel bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Guion del Video</span>
+            <select id="presetCategory" class="text-xs px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="dato">Dato Curioso</option>
+              <option value="frase">Frase / Mindset</option>
+              <option value="tip">Tip de Productividad</option>
+              <option value="tech">Tech / IA del Día</option>
+              <option value="historia">Mini Historia</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="inputBadge" class="block text-xs font-medium text-[var(--muted-foreground)]">Etiqueta superior (acto 1)</label>
+            <input id="inputBadge" type="text" maxlength="48" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+          </div>
+
+          <div class="space-y-1">
+            <label for="inputTitle" class="block text-xs font-medium text-[var(--muted-foreground)]">Gancho principal (acto 1)</label>
+            <textarea id="inputTitle" rows="2" maxlength="120" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] resize-none"></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label for="inputBody" class="block text-xs font-medium text-[var(--muted-foreground)]">Desarrollo con resaltado dinámico (acto 2)</label>
+            <textarea id="inputBody" rows="3" maxlength="260" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label for="inputCta" class="block text-xs font-medium text-[var(--muted-foreground)]">Cierre / CTA (acto 3)</label>
+              <input id="inputCta" type="text" maxlength="60" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+            </div>
+            <div class="space-y-1">
+              <label for="inputHandle" class="block text-xs font-medium text-[var(--muted-foreground)]">Tu @usuario / marca</label>
+              <input id="inputHandle" type="text" maxlength="32" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+            </div>
+          </div>
+
+          <div class="pt-1 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-2 cursor-pointer">
+              <span>Logo / Avatar opcional:</span>
+              <input id="inputLogo" type="file" accept="image/*" class="text-xs max-w-[180px]" />
+            </label>
+            <button id="btnClearLogo" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline hidden cursor-pointer">Quitar</button>
+          </div>
+        </div>
+
+        <!-- Tab: Voz IA & Narración -->
+        <div id="tab-voz" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Voces Gratis + API Opcional</span>
+            <span id="voiceStatusPill" class="px-2 py-0.5 rounded-full text-xs border border-[var(--border)] text-[var(--muted-foreground)]">Sin voz cargada</span>
+          </div>
+
+          <!-- Active Voice Player -->
+          <div id="activeVoiceBox" class="hidden p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span id="activeVoiceLabel" class="font-medium truncate">Voz lista</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="syncKaraokeBadge" class="hidden px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">Karaoke exacto</span>
+                <button id="btnRemoveVoice" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">Quitar</button>
+              </div>
+            </div>
+            <audio id="voiceAudioPreview" controls class="w-full h-8"></audio>
+          </div>
+
+          <!-- Option 1: FREE Edge TTS Neural Voices -->
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--primary)]/40 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">1. Voces Neuronales Gratis (Edge TTS)</span>
+              <span id="edgeServerStatus" class="text-xs text-[var(--muted-foreground)]">Verificando...</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="edgeVoiceSelect" class="sm:col-span-2 px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+              <select id="edgeRateSelect" class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="-10%">Velocidad 0.9x</option>
+                <option value="+0%" selected>Velocidad 1.0x</option>
+                <option value="+10%">Velocidad 1.1x</option>
+                <option value="+20%">Velocidad 1.2x</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="freeTtsMsg" class="text-xs text-[var(--muted-foreground)] truncate flex-1 min-w-[140px]">Sin API key • Sin costo</span>
+              <button id="btnGenEdgeVoice" type="button" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 cursor-pointer hover:opacity-90">
+                Generar Voz Gratis
+              </button>
+            </div>
+
+            <div id="edgeOfflineHint" class="hidden p-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1.5">
+              <p class="m-0">Para generar Edge TTS directo aquí, ejecuta en tu PC:</p>
+              <code class="block px-2 py-1 rounded bg-[var(--background)] text-[var(--foreground)] select-all">pip install edge-tts && python3 server.py</code>
+              <p class="m-0">O usa ya mismo las opciones gratis de abajo:</p>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button id="btnCopyScript" type="button" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+                  Copiar Guion
+                </button>
+                <a href="https://edge-tts.com/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--link)] no-underline">
+                  Edge TTS Web
+                </a>
+                <a href="https://kokoroweb.app/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--link)] no-underline">
+                  Kokoro Web
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Option 2: Mic Recorder & Drag/Drop MP3 Upload -->
+          <div id="voiceDropZone" class="p-3 rounded-lg bg-[var(--background)] border border-dashed border-[var(--border)] space-y-2 transition">
+            <span class="block text-xs font-semibold">2. Subir MP3/WAV gratis o grabar tu voz</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnRecordMic" type="button" class="px-3 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+                Grabar Micrófono
+              </button>
+              <span id="recTimer" class="text-xs font-mono text-[var(--muted-foreground)] hidden">00:00</span>
+              <label class="text-xs px-3 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] cursor-pointer hover:opacity-90">
+                Subir audio (.mp3/.wav)
+                <input id="inputVoiceFile" type="file" accept="audio/*" class="hidden" />
+              </label>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] m-0">También puedes arrastrar aquí un archivo de voz descargado.</p>
+          </div>
+
+          <!-- Option 3: Browser Free Preview -->
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">3. Escucha rápida gratis (Navegador)</span>
+              <button id="btnSpeakPreview" type="button" class="px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+                Leer Guion
+              </button>
+            </div>
+            <select id="browserVoiceSelect" class="w-full px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+          </div>
+
+          <!-- Option 4: Optional Paid API (Preserved) -->
+          <details class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <summary class="text-xs font-semibold cursor-pointer select-none">API Opcional (ElevenLabs / OpenAI)</summary>
+            <div class="pt-2.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-[var(--muted-foreground)]">Proveedor</span>
+                <select id="ttsProvider" class="text-xs px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="elevenlabs">ElevenLabs (Flash v2.5)</option>
+                  <option value="openai">OpenAI (gpt-4o-mini-tts)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="ttsApiKey" type="password" placeholder="Tu API Key (solo local)" class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+                <select id="ttsVoiceSelect" class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="ttsMsg" class="text-xs text-[var(--muted-foreground)] truncate">Se mezcla directo en el video HD</span>
+                <button id="btnGenAiVoice" type="button" class="px-3 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold shrink-0 cursor-pointer hover:opacity-90">
+                  Generar con API
+                </button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Tab: Animación y Estilo -->
+        <div id="tab-estilo" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="selectSceneMode" class="block text-xs font-medium text-[var(--muted-foreground)]">Estructura de animación</label>
+              <select id="selectSceneMode" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="acts" selected>3 Actos Dinámicos (Reels/TikTok)</option>
+                <option value="single">Clásico (Todo en pantalla)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="selectAnim" class="block text-xs font-medium text-[var(--muted-foreground)]">Entrada de texto</label>
+              <select id="selectAnim" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="kinetic">Deslizamiento Cinético</option>
+                <option value="words">Palabra por Palabra</option>
+                <option value="elastic">Zoom Elástico</option>
+                <option value="typewriter">Máquina de Escribir</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-[var(--muted-foreground)]">Tema visual animado</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="themeGrid">
+              <button type="button" data-theme="aurora" class="theme-btn px-2.5 py-2 rounded-lg border text-xs font-medium text-left cursor-pointer border-[var(--primary)] bg-[var(--background)]">Aurora Fluida</button>
+              <button type="button" data-theme="minimal" class="theme-btn px-2.5 py-2 rounded-lg border text-xs font-medium text-left cursor-pointer border-[var(--border)] bg-[var(--background)]">Cinético Editorial</button>
+              <button type="button" data-theme="neon" class="theme-btn px-2.5 py-2 rounded-lg border text-xs font-medium text-left cursor-pointer border-[var(--border)] bg-[var(--background)]">Neón Pulso</button>
+              <button type="button" data-theme="amanecer" class="theme-btn px-2.5 py-2 rounded-lg border text-xs font-medium text-left cursor-pointer border-[var(--border)] bg-[var(--background)]">Amanecer Cálido</button>
+              <button type="button" data-theme="cosmos" class="theme-btn px-2.5 py-2 rounded-lg border text-xs font-medium text-left cursor-pointer border-[var(--border)] bg-[var(--background)]">Espacio 3D</button>
+              <button type="button" data-theme="oceano" class="theme-btn px-2.5 py-2 rounded-lg border text-xs font-medium text-left cursor-pointer border-[var(--border)] bg-[var(--background)]">Océano Profundo</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="selectFont" class="block text-xs font-medium text-[var(--muted-foreground)]">Tipografía</label>
+              <select id="selectFont" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="sans">Moderna Sans (Impacto)</option>
+                <option value="serif">Editorial Serif</option>
+                <option value="mono">Tech Monospace</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="inputAccent" class="block text-xs font-medium text-[var(--muted-foreground)]">Color de acento</label>
+              <div class="flex items-center gap-2">
+                <input id="inputAccent" type="color" value="#38bdf8" class="w-9 h-8 rounded border border-[var(--border)] bg-transparent cursor-pointer" />
+                <span id="accentHex" class="text-xs font-mono text-[var(--muted-foreground)]">#38bdf8</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="inputParticleCount" class="block text-xs font-medium text-[var(--muted-foreground)]">Partículas luminosas (<span id="particleVal">32</span>)</label>
+            <input id="inputParticleCount" type="range" min="0" max="70" value="32" class="w-full" />
+          </div>
+
+          <div class="flex flex-wrap gap-x-4 gap-y-2 pt-1 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="chkKaraoke" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Subtítulos Karaoke</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="chk3D" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Figura 3D Orbital</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="chkProgress" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Barra de progreso</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="chkWave" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Onda de audio</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab: Formato y Música -->
+        <div id="tab-audio" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-[var(--muted-foreground)]">Formato de salida (HD)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-aspect="9:16" class="aspect-btn px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer border-[var(--primary)] bg-[var(--background)]">
+                9:16 Reels/TikTok
+              </button>
+              <button type="button" data-aspect="1:1" class="aspect-btn px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer border-[var(--border)] bg-[var(--background)]">
+                1:1 Cuadrado
+              </button>
+              <button type="button" data-aspect="16:9" class="aspect-btn px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer border-[var(--border)] bg-[var(--background)]">
+                16:9 YouTube
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="selectDuration" class="block text-xs font-medium text-[var(--muted-foreground)]">Duración del video</label>
+              <select id="selectDuration" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="8">8 segundos (Flash)</option>
+                <option value="12" selected>12 segundos (Reels ideal)</option>
+                <option value="16">16 segundos (Historia)</option>
+                <option value="22">22 segundos (Explicativo)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="selectFps" class="block text-xs font-medium text-[var(--muted-foreground)]">Fluidez (FPS)</label>
+              <select id="selectFps" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="30">30 FPS (Ligero)</option>
+                <option value="60" selected>60 FPS (Ultra fluido)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-1 border-t border-[var(--border)]">
+            <label for="selectMusic" class="block text-xs font-medium text-[var(--muted-foreground)]">Música de fondo (auto-baja volumen si hay voz)</label>
+            <select id="selectMusic" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+              <option value="lofi" selected>Lo-Fi Chill (Acordes suaves + pulso)</option>
+              <option value="ambient">Ambient Espacial (Pad atmosférico)</option>
+              <option value="upbeat">Upbeat Tech (Ritmo dinámico)</option>
+              <option value="none">Sin música de fondo</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-[var(--muted-foreground)]">O sube tu propia música (.mp3 / .wav)</label>
+            <div class="flex items-center gap-2">
+              <input id="inputAudioFile" type="file" accept="audio/*" class="text-xs flex-1" />
+              <button id="btnClearAudio" type="button" class="text-xs text-[var(--muted-foreground)] underline hidden cursor-pointer">Quitar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Calendario -->
+        <div id="tab-calendario" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Control Diario de Publicación</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Se marca automáticamente al exportar tu video del día.</p>
+            </div>
+            <button id="btnMarkToday" type="button" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+              Marcar hoy
+            </button>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+        </div>
+
+        <!-- Export Status / Result Box -->
+        <div id="exportBox" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span id="exportStatusTitle" class="font-semibold">Renderizando video...</span>
+            <span id="exportPercent" class="font-mono tabular-nums text-[var(--muted-foreground)]">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]">
+            <div id="exportBar" class="h-full bg-[var(--primary)] transition-all duration-150" style="width: 0%"></div>
+          </div>
+          <div id="exportResultArea" class="hidden space-y-2.5 pt-1">
+            <video id="exportedPreview" controls playsinline class="w-full max-h-64 rounded-lg bg-black border border-[var(--border)]"></video>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="exportFileInfo" class="text-xs text-[var(--muted-foreground)]"></span>
+              <a id="downloadLink" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold no-underline hover:opacity-90">
+                Descargar Video
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Stage Preview -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btnPlayPause" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+              Pausar
+            </button>
+            <button id="btnRestart" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+              Reiniciar (0s)
+            </button>
+            <button id="btnTestAudio" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+              Probar Música
+            </button>
+          </div>
+          <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+            <span id="timeReadout">0.0s / 12.0s</span>
+            <span class="ml-2" id="resReadout">1080×1920</span>
+          </div>
+        </div>
+
+        <input id="timeScrubber" type="range" min="0" max="12" step="0.05" value="0" class="w-full" />
+
+        <div class="canvas-checker rounded-xl border border-[var(--border)] p-3 flex items-center justify-center min-h-[360px] max-h-[680px] overflow-hidden">
+          <canvas id="videoCanvas" class="rounded-lg shadow-lg max-w-full max-h-[620px] w-auto h-auto"></canvas>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Daily Ideas Library ----------
+      const DAILY_IDEAS = {
+        dato: [
+          { badge: "DATO DEL DÍA", title: "El 80% de tu enfoque se pierde por micro-interrupciones", body: "Cada vez que miras una notificación, tu cerebro tarda hasta 23 minutos en recuperar la concentración profunda.", cta: "Guarda esto para tu rutina • Sígueme" },
+          { badge: "SABÍAS QUE...", title: "Escribir tus metas multiplica por 1.4x tu probabilidad de éxito", body: "Al pasar una idea de la mente al papel activas el sistema de activación reticular y priorizas oportunidades reales.", cta: "Comparte con alguien que lo necesite" },
+          { badge: "CIENCIA DIARIA", title: "Caminar 15 minutos dispara tu creatividad hasta un 60%", body: "El movimiento rítmico reduce el cortisol y conecta redes neuronales que permanecen dormidas frente a la pantalla.", cta: "Aplícalo hoy • Más datos mañana" }
+        ],
+        frase: [
+          { badge: "MENTALIDAD DIARIA", title: "La constancia vence al talento cuando el talento descansa", body: "No necesitas un día perfecto. Solo necesitas avanzar un 1% hoy, incluso cuando no tengas ganas.", cta: "Guarda este recordatorio • Nuevo video diario" },
+          { badge: "ENFOQUE", title: "Lo que haces todos los días importa más que lo que haces una vez", body: "Los resultados grandes son la suma silenciosa de decisiones pequeñas repetidas con paciencia.", cta: "Etiqueta a tu socio de metas" },
+          { badge: "ACCIÓN", title: "Hecho es mejor que perfecto", body: "Publica, aprende, ajusta y vuelve a intentar. El movimiento siempre genera más claridad que la duda.", cta: "Dale like si hoy toca avanzar" }
+        ],
+        tip: [
+          { badge: "TIP DE PRODUCTIVIDAD", title: "La regla de los 2 minutos para vencer la procrastinación", body: "Si una tarea toma menos de 2 minutos, hazla ahora mismo. Si toma más, solo comprométete a empezarla durante 2 minutos.", cta: "Pruébalo hoy • Sígueme para más tips" },
+          { badge: "SISTEMA DIARIO", title: "Define tus 3 prioridades antes de abrir el correo", body: "Si empiezas el día reaccionando a mensajes, terminas cumpliendo la agenda de otros en lugar de la tuya.", cta: "Guarda este método" }
+        ],
+        tech: [
+          { badge: "TECH & IA", title: "Automatiza lo repetitivo, dedica tu mente a lo creativo", body: "Las herramientas de IA no reemplazan tu criterio: multiplican tu velocidad cuando sabes exactamente qué problema resolver.", cta: "Síguenos para el tip tech de mañana" },
+          { badge: "FUTURO HOY", title: "Aprender a hacer mejores preguntas vale más que memorizar respuestas", body: "La claridad al definir contexto, restricciones y objetivo transforma cualquier flujo de trabajo digital.", cta: "Guarda y comparte" }
+        ],
+        historia: [
+          { badge: "MINI HISTORIA", title: "Un video al día durante 30 días cambia tu alcance por completo", body: "El día 1 casi nadie mira. El día 15 encuentras tu voz. El día 30 tienes una biblioteca entera trabajando para ti.", cta: "Día 1 empieza hoy • Sígueme" },
+          { badge: "REFLEXIÓN", title: "El bambú japonés tarda 5 años en echar raíces antes de crecer", body: "Cuando parece que no pasa nada bajo la superficie, estás construyendo la base que sostendrá tu crecimiento.", cta: "No te detengas hoy" }
+        ]
+      };
+
+      const THEMES = {
+        aurora: { bg1: "#061121", bg2: "#0d253f", orb1: "#0ea5e9", orb2: "#10b981", text: "#f8fafc", sub: "#cbd5e1" },
+        minimal: { bg1: "#f8fafc", bg2: "#e2e8f0", orb1: "#94a3b8", orb2: "#cbd5e1", text: "#0f172a", sub: "#334155" },
+        neon: { bg1: "#09090b", bg2: "#18181b", orb1: "#ec4899", orb2: "#06b6d4", text: "#ffffff", sub: "#d4d4d8" },
+        amanecer: { bg1: "#2a1205", bg2: "#5c240a", orb1: "#f97316", orb2: "#eab308", text: "#fff7ed", sub: "#fed7aa" },
+        cosmos: { bg1: "#050816", bg2: "#111936", orb1: "#3b82f6", orb2: "#6366f1", text: "#f1f5f9", sub: "#94a3b8" },
+        oceano: { bg1: "#041c2c", bg2: "#093b52", orb1: "#06b6d4", orb2: "#2dd4bf", text: "#ecfeff", sub: "#a5f3fc" }
+      };
+
+      const ASPECTS = {
+        "9:16": { w: 1080, h: 1920 },
+        "1:1":  { w: 1080, h: 1080 },
+        "16:9": { w: 1920, h: 1080 }
+      };
+
+      const AI_VOICES = {
+        elevenlabs: [
+          { id: "pNInz6obpgDQGcFmaJgB", name: "Adam (Narrador profundo)" },
+          { id: "21m00Tcm4TlvDq8ikWAM", name: "Rachel (Clara y natural)" },
+          { id: "EXAVITQu4vr4xnSDxMaL", name: "Bella (Expresiva)" },
+          { id: "ErXwobaYiN019PkySvjV", name: "Antoni (Cálida)" },
+          { id: "TxGEqnHWrfWFTfGW9XjX", name: "Josh (Dinámica Reels)" }
+        ],
+        openai: [
+          { id: "coral", name: "Coral (Expresiva y clara)" },
+          { id: "ash", name: "Ash (Firme y moderna)" },
+          { id: "nova", name: "Nova (Enérgica Reels)" },
+          { id: "onyx", name: "Onyx (Grave documental)" },
+          { id: "alloy", name: "Alloy (Equilibrada)" }
+        ]
+      };
+
+      const EDGE_VOICES = [
+        { id: "es-EC-AndreaNeural", name: "Andrea — Ecuador (Femenina)" },
+        { id: "es-EC-LuisNeural", name: "Luis — Ecuador (Masculina)" },
+        { id: "es-MX-DaliaNeural", name: "Dalia — México (Femenina)" },
+        { id: "es-MX-JorgeNeural", name: "Jorge — México (Masculina)" },
+        { id: "es-CO-SalomeNeural", name: "Salomé — Colombia (Femenina)" },
+        { id: "es-CO-GonzaloNeural", name: "Gonzalo — Colombia (Masculina)" },
+        { id: "es-AR-ElenaNeural", name: "Elena — Argentina (Femenina)" },
+        { id: "es-AR-TomasNeural", name: "Tomás — Argentina (Masculina)" },
+        { id: "es-US-PalomaNeural", name: "Paloma — EE.UU. Latino (Femenina)" },
+        { id: "es-US-AlonsoNeural", name: "Alonso — EE.UU. Latino (Masculina)" },
+        { id: "es-ES-ElviraNeural", name: "Elvira — España (Femenina)" },
+        { id: "es-ES-AlvaroNeural", name: "Álvaro — España (Masculina)" }
+      ];
+
+      // ---------- State ----------
+      const state = {
+        category: "dato",
+        badge: "",
+        title: "",
+        body: "",
+        cta: "",
+        handle: "@tu_canal",
+        theme: "aurora",
+        sceneMode: "acts",
+        anim: "kinetic",
+        font: "sans",
+        accent: "#38bdf8",
+        particleCount: 32,
+        showKaraoke: true,
+        show3D: true,
+        showProgress: true,
+        showWave: true,
+        aspect: "9:16",
+        duration: 12,
+        fps: 60,
+        music: "lofi",
+        playing: true,
+        currentTime: 0,
+        isExporting: false,
+        logoImg: null,
+        customAudioUrl: null,
+        customAudioEl: null,
+        voiceUrl: null,
+        voiceEl: null,
+        voiceLabel: "",
+        voiceWords: [],
+        edgeServerReady: false
+      };
+
+      // ---------- DOM Refs ----------
+      const canvas = document.getElementById("videoCanvas");
+      const ctx = canvas.getContext("2d");
+      const inputBadge = document.getElementById("inputBadge");
+      const inputTitle = document.getElementById("inputTitle");
+      const inputBody = document.getElementById("inputBody");
+      const inputCta = document.getElementById("inputCta");
+      const inputHandle = document.getElementById("inputHandle");
+      const presetCategory = document.getElementById("presetCategory");
+      const selectSceneMode = document.getElementById("selectSceneMode");
+      const selectAnim = document.getElementById("selectAnim");
+      const selectFont = document.getElementById("selectFont");
+      const inputAccent = document.getElementById("inputAccent");
+      const accentHex = document.getElementById("accentHex");
+      const inputParticleCount = document.getElementById("inputParticleCount");
+      const particleVal = document.getElementById("particleVal");
+      const chkKaraoke = document.getElementById("chkKaraoke");
+      const chk3D = document.getElementById("chk3D");
+      const chkProgress = document.getElementById("chkProgress");
+      const chkWave = document.getElementById("chkWave");
+      const selectDuration = document.getElementById("selectDuration");
+      const selectFps = document.getElementById("selectFps");
+      const selectMusic = document.getElementById("selectMusic");
+      const timeScrubber = document.getElementById("timeScrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const resReadout = document.getElementById("resReadout");
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnRestart = document.getElementById("btnRestart");
+      const btnTestAudio = document.getElementById("btnTestAudio");
+      const btnRandomIdea = document.getElementById("btnRandomIdea");
+      const btnExport = document.getElementById("btnExport");
+      const exportBtnLabel = document.getElementById("exportBtnLabel");
+      const exportBox = document.getElementById("exportBox");
+      const exportStatusTitle = document.getElementById("exportStatusTitle");
+      const exportPercent = document.getElementById("exportPercent");
+      const exportBar = document.getElementById("exportBar");
+      const exportResultArea = document.getElementById("exportResultArea");
+      const exportedPreview = document.getElementById("exportedPreview");
+      const exportFileInfo = document.getElementById("exportFileInfo");
+      const downloadLink = document.getElementById("downloadLink");
+
+      // Voice DOM
+      const edgeVoiceSelect = document.getElementById("edgeVoiceSelect");
+      const edgeRateSelect = document.getElementById("edgeRateSelect");
+      const edgeServerStatus = document.getElementById("edgeServerStatus");
+      const edgeOfflineHint = document.getElementById("edgeOfflineHint");
+      const freeTtsMsg = document.getElementById("freeTtsMsg");
+      const btnGenEdgeVoice = document.getElementById("btnGenEdgeVoice");
+      const btnCopyScript = document.getElementById("btnCopyScript");
+      const voiceDropZone = document.getElementById("voiceDropZone");
+      const syncKaraokeBadge = document.getElementById("syncKaraokeBadge");
+      const ttsProvider = document.getElementById("ttsProvider");
+      const ttsApiKey = document.getElementById("ttsApiKey");
+      const ttsVoiceSelect = document.getElementById("ttsVoiceSelect");
+      const ttsMsg = document.getElementById("ttsMsg");
+      const btnGenAiVoice = document.getElementById("btnGenAiVoice");
+      const btnRecordMic = document.getElementById("btnRecordMic");
+      const recTimer = document.getElementById("recTimer");
+      const inputVoiceFile = document.getElementById("inputVoiceFile");
+      const activeVoiceBox = document.getElementById("activeVoiceBox");
+      const activeVoiceLabel = document.getElementById("activeVoiceLabel");
+      const voiceAudioPreview = document.getElementById("voiceAudioPreview");
+      const voiceStatusPill = document.getElementById("voiceStatusPill");
+      const btnRemoveVoice = document.getElementById("btnRemoveVoice");
+      const browserVoiceSelect = document.getElementById("browserVoiceSelect");
+      const btnSpeakPreview = document.getElementById("btnSpeakPreview");
+
+      // ---------- Particles ----------
+      let particles = [];
+      function initParticles(count) {
+        particles = Array.from({ length: count }, (_, i) => ({
+          x: ((i * 137.5) % 100) / 100,
+          y: ((i * 73.1) % 100) / 100,
+          r: 2 + (i % 6) * 1.5,
+          vx: (((i % 7) - 3) * 0.008),
+          vy: -0.018 - (i % 5) * 0.006,
+          phase: i * 0.8
+        }));
+      }
+
+      // ---------- Date & Streak Tracking ----------
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function getFormattedDate() {
+        const d = new Date();
+        const months = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+        return `${d.getDate()} ${months[d.getMonth()]}`;
+      }
+
+      function loadCompletedDays() {
+        try { return JSON.parse(localStorage.getItem("videodiario_days") || "[]"); } catch { return []; }
+      }
+
+      function saveCompletedDay(dayKey) {
+        const days = new Set(loadCompletedDays());
+        days.add(dayKey);
+        try { localStorage.setItem("videodiario_days", JSON.stringify(Array.from(days).sort())); } catch {}
+        renderCalendar();
+      }
+
+      function computeStreak(days) {
+        if (!days.length) return 0;
+        const set = new Set(days);
+        let streak = 0;
+        const d = new Date();
+        if (!set.has(getTodayKey())) d.setDate(d.getDate() - 1);
+        while (true) {
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          if (set.has(key)) { streak++; d.setDate(d.getDate() - 1); } else break;
+        }
+        return streak;
+      }
+
+      function renderCalendar() {
+        const days = loadCompletedDays();
+        const set = new Set(days);
+        const today = getTodayKey();
+        const streak = computeStreak(days);
+        document.getElementById("streakText").textContent = `Racha: ${streak} ${streak === 1 ? "día" : "días"}`;
+        document.getElementById("todayStatusText").textContent = set.has(today) ? "• Hoy completado" : "• Hoy pendiente";
+
+        const grid = document.getElementById("calendarGrid");
+        grid.innerHTML = "";
+        const now = new Date();
+        const year = now.getFullYear(), month = now.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        for (let i = 1; i <= daysInMonth; i++) {
+          const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
+          const done = set.has(key);
+          const isToday = key === today;
+          const cell = document.createElement("div");
+          cell.className = `py-1.5 rounded-md border text-xs font-mono ${
+            done
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+              : isToday
+              ? "border-[var(--primary)] text-[var(--foreground)] font-semibold"
+              : "border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--background)]"
+          }`;
+          cell.textContent = i;
+          grid.appendChild(cell);
+        }
+      }
+
+      // ---------- Idea Loader ----------
+      function applyDailyIdea(cat, randomPick = false) {
+        const list = DAILY_IDEAS[cat] || DAILY_IDEAS.dato;
+        const idx = randomPick ? Math.floor(Math.random() * list.length) : (new Date().getDate() % list.length);
+        const idea = list[idx];
+        state.category = cat;
+        state.badge = `${idea.badge} • ${getFormattedDate()}`;
+        state.title = idea.title;
+        state.body = idea.body;
+        state.cta = idea.cta;
+
+        inputBadge.value = state.badge;
+        inputTitle.value = state.title;
+        inputBody.value = state.body;
+        inputCta.value = state.cta;
+        inputHandle.value = state.handle;
+        state.currentTime = 0;
+      }
+
+      function syncCanvasSize() {
+        const { w, h } = ASPECTS[state.aspect];
+        canvas.width = w;
+        canvas.height = h;
+        resReadout.textContent = `${w}×${h}`;
+      }
+
+      function wrapText(context, text, maxWidth) {
+        const words = (text || "").split(/\s+/).filter(Boolean);
+        const lines = [];
+        let current = "";
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (context.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = word;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      function easeOutCubic(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3); }
+      function easeInOutCubic(x) {
+        const t = Math.min(1, Math.max(0, x));
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+      function easeOutBack(x) {
+        const c1 = 1.70158, c3 = c1 + 1, t = Math.min(1, Math.max(0, x));
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function getFontFamily() {
+        if (state.font === "serif") return "Georgia, 'Times New Roman', serif";
+        if (state.font === "mono") return "'Courier New', ui-monospace, monospace";
+        return "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+      }
+
+      // ---------- 3D Wireframe Cube Helper ----------
+      function draw3DCube(cx, cy, size, t, color, scale) {
+        const pts = [
+          [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+          [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        const ax = t * 0.55, ay = t * 0.85, az = t * 0.3;
+        const proj = pts.map(([x, y, z]) => {
+          let y1 = y * Math.cos(ax) - z * Math.sin(ax);
+          let z1 = y * Math.sin(ax) + z * Math.cos(ax);
+          let x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+          let z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+          let x3 = x2 * Math.cos(az) - y1 * Math.sin(az);
+          let y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
+          const fov = 3.2 / (3.2 + z2 * 0.6);
+          return [cx + x3 * size * fov, cy + y3 * size * fov];
+        });
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5 * scale;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        edges.forEach(([a, b]) => {
+          ctx.moveTo(proj[a][0], proj[a][1]);
+          ctx.lineTo(proj[b][0], proj[b][1]);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ---------- Flowing Aurora Ribbons ----------
+      function drawAuroraRibbons(W, H, t, color1, color2, scale) {
+        ctx.save();
+        for (let r = 0; r < 2; r++) {
+          ctx.beginPath();
+          const baseY = H * (r === 0 ? 0.35 : 0.68);
+          ctx.moveTo(0, baseY);
+          for (let x = 0; x <= W; x += 60 * scale) {
+            const wave = Math.sin(x * 0.003 + t * (0.9 + r * 0.3) + r * 2) * 90 * scale;
+            ctx.lineTo(x, baseY + wave);
+          }
+          ctx.strokeStyle = r === 0 ? color1 + "33" : color2 + "28";
+          ctx.lineWidth = (54 - r * 16) * scale;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ---------- Frame Renderer ----------
+      function drawFrame(t) {
+        const W = canvas.width;
+        const H = canvas.height;
+        const dur = state.duration;
+        const progress = Math.min(1, Math.max(0, t / dur));
+        const theme = THEMES[state.theme] || THEMES.aurora;
+        const isVertical = H > W;
+        const scale = Math.min(W, H) / 1080;
+        const fontFam = getFontFamily();
+
+        // Subtle Camera Breathing (Ken Burns)
+        ctx.save();
+        const camZoom = 1 + 0.025 * Math.sin(progress * Math.PI);
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W / 2, -H / 2);
+
+        // 1. Animated Gradient Background
+        const gradAngle = t * 0.25;
+        const bgGrad = ctx.createLinearGradient(0, 0, W * 0.5 + Math.cos(gradAngle) * W * 0.45, H * 0.5 + Math.sin(gradAngle) * H * 0.45);
+        bgGrad.addColorStop(0, theme.bg1);
+        bgGrad.addColorStop(1, theme.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(-40, -40, W + 80, H + 80);
+
+        // 2. Ambient Orbs
+        const drawOrb = (ox, oy, rad, col) => {
+          const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
+          g.addColorStop(0, col + "70");
+          g.addColorStop(1, col + "00");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        drawOrb(W * (0.25 + 0.16 * Math.sin(t * 0.6)), H * (0.26 + 0.12 * Math.cos(t * 0.5)), 460 * scale, theme.orb1);
+        drawOrb(W * (0.76 + 0.15 * Math.cos(t * 0.55)), H * (0.74 + 0.12 * Math.sin(t * 0.45)), 490 * scale, theme.orb2);
+
+        // 3. Aurora Ribbons & 3D Orbital Geometry
+        drawAuroraRibbons(W, H, t, theme.orb1, theme.orb2, scale);
+        if (state.show3D) {
+          draw3DCube(isVertical ? W * 0.78 : W * 0.82, isVertical ? H * 0.22 : H * 0.30, 115 * scale, t, state.accent, scale);
+        }
+
+        // 4. Floating Glowing Particles
+        ctx.save();
+        for (const p of particles) {
+          const px = (((p.x + p.vx * t) % 1) + 1) % 1 * W;
+          const py = (((p.y + p.vy * t) % 1) + 1) % 1 * H;
+          ctx.globalAlpha = Math.max(0.1, 0.28 + 0.35 * Math.sin(t * 2.2 + p.phase));
+          ctx.fillStyle = state.accent;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 5. Soft Cinematic Vignette
+        const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, theme.bg1 === "#f8fafc" ? "rgba(15,23,42,0.12)" : "rgba(0,0,0,0.45)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore(); // end camera zoom
+
+        // 6. Optional Logo Watermark
+        if (state.logoImg) {
+          ctx.save();
+          const logoSize = 96 * scale;
+          const lx = W - logoSize - 64 * scale;
+          const ly = 72 * scale;
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath();
+          ctx.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(state.logoImg, lx, ly, logoSize, logoSize);
+          ctx.restore();
+        }
+
+        // 7. Content Layout (3 Acts vs Single Screen)
+        const padX = isVertical ? 92 * scale : 140 * scale;
+        const maxTextW = W - padX * 2;
+
+        if (state.sceneMode === "acts") {
+          drawThreeActs(W, H, t, dur, progress, padX, maxTextW, scale, fontFam, theme);
+        } else {
+          drawSingleScene(W, H, t, dur, progress, padX, maxTextW, scale, fontFam, theme);
+        }
+
+        // 8. Audio Wave Visualizer
+        if (state.showWave) {
+          ctx.save();
+          const bars = 30;
+          const waveW = Math.min(maxTextW, 580 * scale);
+          const barW = (waveW / bars) * 0.56;
+          const gap = waveW / bars;
+          const baseY = H - (isVertical ? 235 : 130) * scale;
+          ctx.fillStyle = state.accent;
+          ctx.globalAlpha = 0.8;
+          for (let i = 0; i < bars; i++) {
+            const amp = 0.22 + 0.78 * Math.abs(Math.sin(t * 5.6 + i * 0.55) * Math.cos(t * 2.3 - i * 0.3));
+            const bh = (12 + amp * 54) * scale;
+            ctx.beginPath();
+            ctx.roundRect(padX + i * gap, baseY - bh / 2, barW, bh, 99);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 9. Persistent Handle & Progress Bar
+        ctx.save();
+        if (state.handle.trim()) {
+          ctx.font = `700 ${Math.round(28 * scale)}px ${fontFam}`;
+          ctx.fillStyle = state.accent;
+          ctx.textBaseline = "middle";
+          const hw = ctx.measureText(state.handle).width;
+          ctx.fillText(state.handle, W - padX - hw, H - (isVertical ? 130 : 80) * scale);
+        }
+        if (state.showProgress) {
+          ctx.fillStyle = theme.text + "22";
+          ctx.fillRect(0, H - 10 * scale, W, 10 * scale);
+          ctx.fillStyle = state.accent;
+          ctx.fillRect(0, H - 10 * scale, W * progress, 10 * scale);
+        }
+        ctx.restore();
+      }
+
+      function drawAnimatedTitleLine(line, x, y, rawP, scale, theme, fontFam, size) {
+        ctx.save();
+        ctx.font = `800 ${size}px ${fontFam}`;
+        let renderLine = line;
+        if (state.anim === "elastic") {
+          const s = easeOutBack(rawP);
+          ctx.globalAlpha = Math.min(1, Math.max(0, rawP * 1.6));
+          ctx.translate(x, y + size * 0.5);
+          ctx.scale(0.84 + 0.16 * s, 0.84 + 0.16 * s);
+          ctx.translate(-x, -(y + size * 0.5));
+        } else if (state.anim === "typewriter") {
+          renderLine = line.slice(0, Math.floor(Math.min(1, Math.max(0, rawP)) * line.length));
+          ctx.globalAlpha = rawP > 0 ? 1 : 0;
+        } else if (state.anim === "words") {
+          const words = line.split(" ");
+          renderLine = words.slice(0, Math.ceil(Math.min(1, Math.max(0, rawP)) * words.length)).join(" ");
+          ctx.globalAlpha = rawP > 0 ? 1 : 0;
+          ctx.translate(0, (1 - easeOutCubic(rawP)) * 22 * scale);
+        } else {
+          const p = easeOutCubic(rawP);
+          ctx.globalAlpha = p;
+          ctx.translate(0, (1 - p) * 42 * scale);
+        }
+        ctx.fillStyle = theme.text;
+        ctx.textBaseline = "top";
+        ctx.fillText(renderLine, x, y);
+        ctx.restore();
+      }
+
+      function drawKaraokeBody(text, x, startY, maxW, size, lineH, actProgress, theme, fontFam, scale, currentTimeSec = null) {
+        ctx.save();
+        ctx.font = `500 ${size}px ${fontFam}`;
+        ctx.textBaseline = "top";
+        const words = (text || "").split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = [];
+        let curW = 0;
+        const spaceW = ctx.measureText(" ").width;
+
+        words.forEach(w => {
+          const ww = ctx.measureText(w).width;
+          if (cur.length && curW + spaceW + ww > maxW) {
+            lines.push(cur);
+            cur = [w];
+            curW = ww;
+          } else {
+            cur.push(w);
+            curW += (cur.length > 1 ? spaceW : 0) + ww;
+          }
+        });
+        if (cur.length) lines.push(cur);
+
+        let activeWordIdx = Math.floor(actProgress * words.length);
+        // Use exact Edge TTS timestamps when available (offset past title words)
+        if (currentTimeSec !== null && state.voiceWords && state.voiceWords.length > 0) {
+          const titleWordCount = (state.title || "").split(/\s+/).filter(Boolean).length;
+          const bodyMarks = state.voiceWords.slice(titleWordCount, titleWordCount + words.length);
+          if (bodyMarks.length > 0) {
+            let found = -1;
+            for (let i = 0; i < bodyMarks.length; i++) {
+              if (currentTimeSec >= bodyMarks[i].start) found = i;
+            }
+            if (found >= 0) activeWordIdx = found;
+          }
+        }
+
+        let globalIdx = 0;
+        lines.forEach((lineWords, lIdx) => {
+          let wx = x;
+          const wy = startY + lIdx * lineH;
+          lineWords.forEach(w => {
+            const isPast = globalIdx < activeWordIdx;
+            const isCurrent = globalIdx === activeWordIdx && state.showKaraoke;
+            const ww = ctx.measureText(w).width;
+            if (isCurrent) {
+              ctx.fillStyle = state.accent + "38";
+              ctx.beginPath();
+              ctx.roundRect(wx - 6 * scale, wy - 4 * scale, ww + 12 * scale, size + 10 * scale, 10 * scale);
+              ctx.fill();
+              ctx.fillStyle = state.accent;
+            } else {
+              ctx.fillStyle = isPast || !state.showKaraoke ? theme.text : theme.sub + "99";
+            }
+            ctx.fillText(w, wx, wy);
+            wx += ww + spaceW;
+            globalIdx++;
+          });
+        });
+        ctx.restore();
+      }
+
+      function drawThreeActs(W, H, t, dur, progress, padX, maxTextW, scale, fontFam, theme) {
+        const isVertical = H > W;
+        const act1End = dur * 0.32;
+        const act2End = dur * 0.78;
+
+        // ACT 1: Hook (Badge + Big Title)
+        if (t < act1End + 0.4) {
+          const fadeOut = t > act1End - 0.35 ? 1 - easeInOutCubic((t - (act1End - 0.35)) / 0.45) : 1;
+          ctx.save();
+          ctx.globalAlpha = fadeOut;
+          let y = isVertical ? H * 0.30 : H * 0.24;
+
+          if (state.badge.trim()) {
+            const bp = easeOutCubic(t / 0.5);
+            ctx.save();
+            ctx.globalAlpha *= bp;
+            ctx.font = `700 ${Math.round(28 * scale)}px ${fontFam}`;
+            const bText = state.badge.toUpperCase();
+            const pillW = ctx.measureText(bText).width + 52 * scale;
+            const pillH = 58 * scale;
+            ctx.fillStyle = state.accent + "28";
+            ctx.strokeStyle = state.accent;
+            ctx.lineWidth = 2.5 * scale;
+            ctx.beginPath();
+            ctx.roundRect(padX, y, pillW, pillH, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = theme.text;
+            ctx.textBaseline = "middle";
+            ctx.fillText(bText, padX + 26 * scale, y + pillH / 2);
+            ctx.restore();
+            y += pillH + 54 * scale;
+          }
+
+          const titleSize = Math.round((isVertical ? 82 : 72) * scale);
+          ctx.font = `800 ${titleSize}px ${fontFam}`;
+          const lines = wrapText(ctx, state.title, maxTextW);
+          lines.forEach((line, idx) => {
+            drawAnimatedTitleLine(line, padX, y + idx * titleSize * 1.18, (t - (0.15 + idx * 0.16)) / 0.6, scale, theme, fontFam, titleSize);
+          });
+          ctx.restore();
+        }
+
+        // ACT 2: Body with Karaoke Highlight
+        if (t >= act1End - 0.2 && t < act2End + 0.4) {
+          const localT = t - act1End;
+          const actDur = act2End - act1End;
+          const fadeIn = easeOutCubic((t - (act1End - 0.2)) / 0.45);
+          const fadeOut = t > act2End - 0.35 ? 1 - easeInOutCubic((t - (act2End - 0.35)) / 0.45) : 1;
+          ctx.save();
+          ctx.globalAlpha = fadeIn * fadeOut;
+
+          const cardY = isVertical ? H * 0.28 : H * 0.24;
+          const bodySize = Math.round((isVertical ? 52 : 44) * scale);
+          drawKaraokeBody(state.body, padX, cardY, maxTextW, bodySize, bodySize * 1.45, Math.max(0, Math.min(1, localT / (actDur * 0.88))), theme, fontFam, scale, t);
+          ctx.restore();
+        }
+
+        // ACT 3: Call to Action Card
+        if (t >= act2End - 0.2) {
+          const localT = t - act2End;
+          const fadeIn = easeOutBack((t - (act2End - 0.2)) / 0.55);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, fadeIn);
+          const cy = H * 0.42;
+          const cardH = 220 * scale;
+          ctx.fillStyle = state.accent + "20";
+          ctx.strokeStyle = state.accent;
+          ctx.lineWidth = 3 * scale;
+          ctx.beginPath();
+          ctx.roundRect(padX, cy - cardH / 2, maxTextW, cardH, 28 * scale);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `800 ${Math.round((isVertical ? 46 : 42) * scale)}px ${fontFam}`;
+          ctx.fillStyle = theme.text;
+          ctx.textBaseline = "middle";
+          const ctaLines = wrapText(ctx, state.cta, maxTextW - 64 * scale);
+          ctaLines.forEach((line, i) => {
+            const ly = cy + (i - (ctaLines.length - 1) / 2) * 56 * scale;
+            ctx.fillText(line, padX + 36 * scale, ly);
+          });
+          ctx.restore();
+        }
+      }
+
+      function drawSingleScene(W, H, t, dur, progress, padX, maxTextW, scale, fontFam, theme) {
+        const isVertical = H > W;
+        let y = isVertical ? H * 0.22 : H * 0.18;
+
+        if (state.badge.trim()) {
+          const bp = easeOutCubic((t - 0.1) / 0.5);
+          ctx.save();
+          ctx.globalAlpha = bp;
+          ctx.font = `700 ${Math.round(28 * scale)}px ${fontFam}`;
+          const bText = state.badge.toUpperCase();
+          const pillW = ctx.measureText(bText).width + 52 * scale;
+          const pillH = 58 * scale;
+          ctx.fillStyle = state.accent + "28";
+          ctx.strokeStyle = state.accent;
+          ctx.lineWidth = 2.5 * scale;
+          ctx.beginPath();
+          ctx.roundRect(padX, y, pillW, pillH, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = theme.text;
+          ctx.textBaseline = "middle";
+          ctx.fillText(bText, padX + 26 * scale, y + pillH / 2);
+          ctx.restore();
+          y += pillH + 50 * scale;
+        }
+
+        const titleSize = Math.round((isVertical ? 72 : 62) * scale);
+        ctx.font = `800 ${titleSize}px ${fontFam}`;
+        const tLines = wrapText(ctx, state.title, maxTextW);
+        tLines.forEach((line, idx) => {
+          drawAnimatedTitleLine(line, padX, y + idx * titleSize * 1.18, (t - (0.3 + idx * 0.16)) / 0.6, scale, theme, fontFam, titleSize);
+        });
+        y += tLines.length * titleSize * 1.18 + 26 * scale;
+
+        ctx.fillStyle = state.accent;
+        ctx.fillRect(padX, y, 150 * scale * easeOutCubic((t - 0.8) / 0.5), 6 * scale);
+        y += 42 * scale;
+
+        const bodySize = Math.round((isVertical ? 40 : 34) * scale);
+        drawKaraokeBody(state.body, padX, y, maxTextW, bodySize, bodySize * 1.42, Math.max(0, Math.min(1, (t - 1.2) / Math.max(1, dur - 2.2))), theme, fontFam, scale, t);
+
+        ctx.save();
+        ctx.globalAlpha = easeOutCubic((t - 1.8) / 0.6);
+        ctx.font = `600 ${Math.round(30 * scale)}px ${fontFam}`;
+        ctx.fillStyle = theme.text;
+        ctx.textBaseline = "middle";
+        ctx.fillText(state.cta, padX, H - (isVertical ? 130 : 80) * scale);
+        ctx.restore();
+      }
+
+      // ---------- Voice & Audio Management ----------
+      function populateEdgeVoices() {
+        edgeVoiceSelect.innerHTML = "";
+        EDGE_VOICES.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.id;
+          opt.textContent = v.name;
+          edgeVoiceSelect.appendChild(opt);
+        });
+      }
+
+      function populateAiVoices() {
+        const list = AI_VOICES[ttsProvider.value] || AI_VOICES.elevenlabs;
+        ttsVoiceSelect.innerHTML = "";
+        list.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.id;
+          opt.textContent = v.name;
+          ttsVoiceSelect.appendChild(opt);
+        });
+      }
+
+      async function checkLocalTtsServer() {
+        try {
+          const res = await fetch("/api/health", { cache: "no-store" });
+          if (!res.ok) throw new Error("No health");
+          const data = await res.json();
+          if (data && data.ok && data.edge_tts) {
+            state.edgeServerReady = true;
+            edgeServerStatus.textContent = "Conectado (Gratis)";
+            edgeOfflineHint.classList.add("hidden");
+            return true;
+          }
+          if (data && data.ok && !data.edge_tts) {
+            state.edgeServerReady = false;
+            edgeServerStatus.textContent = "Falta edge-tts";
+            edgeOfflineHint.classList.remove("hidden");
+            return false;
+          }
+        } catch {}
+        state.edgeServerReady = false;
+        edgeServerStatus.textContent = "Modo sin servidor";
+        edgeOfflineHint.classList.remove("hidden");
+        return false;
+      }
+
+      function setActiveVoice(url, label, words = []) {
+        if (state.voiceUrl && state.voiceUrl.startsWith("blob:")) {
+          try { URL.revokeObjectURL(state.voiceUrl); } catch {}
+        }
+        state.voiceUrl = url;
+        state.voiceEl = new Audio(url);
+        state.voiceLabel = label;
+        state.voiceWords = Array.isArray(words) ? words : [];
+        voiceAudioPreview.src = url;
+        activeVoiceLabel.textContent = label;
+        activeVoiceBox.classList.remove("hidden");
+        voiceStatusPill.textContent = "Voz activa";
+        voiceStatusPill.classList.add("border-[var(--primary)]", "text-[var(--foreground)]");
+        if (state.voiceWords.length > 0) syncKaraokeBadge.classList.remove("hidden");
+        else syncKaraokeBadge.classList.add("hidden");
+
+        state.voiceEl.addEventListener("loadedmetadata", () => {
+          if (isFinite(state.voiceEl.duration) && state.voiceEl.duration > 1) {
+            const ideal = Math.min(45, Math.ceil(state.voiceEl.duration + 1.5));
+            const optExists = Array.from(selectDuration.options).some(o => Number(o.value) === ideal);
+            if (!optExists) {
+              const opt = document.createElement("option");
+              opt.value = String(ideal);
+              opt.textContent = `${ideal} segundos (Ajustado a voz)`;
+              selectDuration.appendChild(opt);
+            }
+            selectDuration.value = String(ideal);
+            state.duration = ideal;
+            timeScrubber.max = ideal;
+            freeTtsMsg.textContent = `Audio listo • duración ${ideal}s`;
+            ttsMsg.textContent = `Duración ajustada a ${ideal}s`;
+          }
+        }, { once: true });
+      }
+
+      function clearActiveVoice() {
+        if (state.voiceEl) { state.voiceEl.pause(); }
+        state.voiceUrl = null;
+        state.voiceEl = null;
+        state.voiceLabel = "";
+        state.voiceWords = [];
+        voiceAudioPreview.removeAttribute("src");
+        activeVoiceBox.classList.add("hidden");
+        syncKaraokeBadge.classList.add("hidden");
+        voiceStatusPill.textContent = "Sin voz cargada";
+        voiceStatusPill.classList.remove("border-[var(--primary)]", "text-[var(--foreground)]");
+      }
+
+      async function generateFreeEdgeVoice() {
+        const scriptText = `${state.title}. ${state.body}. ${state.cta}`;
+        btnGenEdgeVoice.disabled = true;
+        btnGenEdgeVoice.textContent = "Generando...";
+        freeTtsMsg.textContent = "Conectando con Edge TTS gratis...";
+
+        try {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: scriptText,
+              voice: edgeVoiceSelect.value,
+              rate: edgeRateSelect.value,
+              pitch: "+0Hz"
+            })
+          });
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const eData = await res.json();
+              if (eData.error) errMsg = eData.error;
+            } catch {}
+            throw new Error(errMsg);
+          }
+          const data = await res.json();
+          const binary = atob(data.audio_base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const blob = new Blob([bytes], { type: data.mime || "audio/mpeg" });
+          const selectedName = edgeVoiceSelect.options[edgeVoiceSelect.selectedIndex]?.text || data.voice;
+          setActiveVoice(URL.createObjectURL(blob), `Gratis: ${selectedName}`, data.words || []);
+          state.edgeServerReady = true;
+          edgeServerStatus.textContent = "Conectado (Gratis)";
+          edgeOfflineHint.classList.add("hidden");
+        } catch (err) {
+          edgeOfflineHint.classList.remove("hidden");
+          freeTtsMsg.textContent = "Inicia server.py o usa Edge/Kokoro Web";
+        } finally {
+          btnGenEdgeVoice.disabled = false;
+          btnGenEdgeVoice.textContent = "Generar Voz Gratis";
+        }
+      }
+
+      async function copyScriptText() {
+        const scriptText = `${state.title}. ${state.body}. ${state.cta}`;
+        try {
+          await navigator.clipboard.writeText(scriptText);
+          btnCopyScript.textContent = "Guion copiado";
+          setTimeout(() => btnCopyScript.textContent = "Copiar Guion", 1800);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = scriptText;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch {}
+          document.body.removeChild(ta);
+          btnCopyScript.textContent = "Guion copiado";
+          setTimeout(() => btnCopyScript.textContent = "Copiar Guion", 1800);
+        }
+      }
+
+      async function generateAiVoice() {
+        const key = ttsApiKey.value.trim();
+        if (!key) {
+          ttsMsg.textContent = "Ingresa tu API Key primero";
+          return;
+        }
+        const scriptText = `${state.title}. ${state.body}. ${state.cta}`;
+        btnGenAiVoice.disabled = true;
+        btnGenAiVoice.textContent = "Generando...";
+        ttsMsg.textContent = "Sintetizando voz natural...";
+
+        try {
+          let blob;
+          if (ttsProvider.value === "elevenlabs") {
+            const voiceId = ttsVoiceSelect.value;
+            const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+              method: "POST",
+              headers: { "xi-api-key": key, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                text: scriptText,
+                model_id: "eleven_flash_v2_5",
+                voice_settings: { stability: 0.45, similarity_boost: 0.78 }
+              })
+            });
+            if (!res.ok) throw new Error(`ElevenLabs HTTP ${res.status}`);
+            blob = await res.blob();
+          } else {
+            const res = await fetch("https://api.openai.com/v1/audio/speech", {
+              method: "POST",
+              headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                model: "gpt-4o-mini-tts",
+                voice: ttsVoiceSelect.value,
+                input: scriptText,
+                instructions: "Habla en español natural, tono claro y atractivo para video corto."
+              })
+            });
+            if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+            blob = await res.blob();
+          }
+          const url = URL.createObjectURL(blob);
+          setActiveVoice(url, `Voz IA (${ttsProvider.value})`);
+        } catch (err) {
+          ttsMsg.textContent = `Error: ${err.message}`;
+        } finally {
+          btnGenAiVoice.disabled = false;
+          btnGenAiVoice.textContent = "Generar Voz IA";
+        }
+      }
+
+      // Mic Recorder
+      let micRecorder = null;
+      let micChunks = [];
+      let micInterval = null;
+      let micSeconds = 0;
+
+      async function toggleMicRecording() {
+        if (micRecorder && micRecorder.state === "recording") {
+          micRecorder.stop();
+          clearInterval(micInterval);
+          btnRecordMic.textContent = "Grabar Micrófono";
+          recTimer.classList.add("hidden");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          micChunks = [];
+          micRecorder = new MediaRecorder(stream);
+          micRecorder.ondataavailable = e => { if (e.data.size > 0) micChunks.push(e.data); };
+          micRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(micChunks, { type: "audio/webm" });
+            setActiveVoice(URL.createObjectURL(blob), "Grabación de micrófono");
+          };
+          micRecorder.start();
+          micSeconds = 0;
+          recTimer.textContent = "00:00";
+          recTimer.classList.remove("hidden");
+          btnRecordMic.textContent = "Detener Grabación";
+          micInterval = setInterval(() => {
+            micSeconds++;
+            recTimer.textContent = `00:${String(micSeconds).padStart(2, "0")}`;
+          }, 1000);
+        } catch (err) {
+          ttsMsg.textContent = "Permiso de micrófono denegado";
+        }
+      }
+
+      // Browser Web Speech API Preview
+      function loadBrowserVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        const esVoices = voices.filter(v => v.lang.toLowerCase().startsWith("es"));
+        const list = esVoices.length ? esVoices : voices;
+        browserVoiceSelect.innerHTML = "";
+        list.slice(0, 15).forEach((v, i) => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (i === 0) opt.selected = true;
+          browserVoiceSelect.appendChild(opt);
+        });
+      }
+
+      if ("speechSynthesis" in window) {
+        loadBrowserVoices();
+        window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+      }
+
+      // ---------- Procedural Web Audio Synthesizer ----------
+      let audioCtx = null;
+      let activeSynthNodes = [];
+
+      function stopPreviewAudio() {
+        activeSynthNodes.forEach(n => {
+          try { n.stop && n.stop(); } catch {}
+          try { n.disconnect && n.disconnect(); } catch {}
+        });
+        activeSynthNodes = [];
+        if (state.customAudioEl) { state.customAudioEl.pause(); state.customAudioEl.currentTime = 0; }
+      }
+
+      function buildProceduralMusic(ctxAudio, destNode, style, durationSec, volumeScale = 1) {
+        if (style === "none") return [];
+        const nodes = [];
+        const master = ctxAudio.createGain();
+        const peak = 0.28 * volumeScale;
+        master.gain.setValueAtTime(0.001, ctxAudio.currentTime);
+        master.gain.linearRampToValueAtTime(peak, ctxAudio.currentTime + 0.6);
+        master.gain.setValueAtTime(peak, ctxAudio.currentTime + Math.max(0.7, durationSec - 0.8));
+        master.gain.linearRampToValueAtTime(0.001, ctxAudio.currentTime + durationSec);
+        master.connect(destNode);
+        nodes.push(master);
+
+        const chords = style === "upbeat"
+          ? [[261.63, 329.63, 392.0], [293.66, 369.99, 440.0], [329.63, 415.30, 493.88], [246.94, 311.13, 392.0]]
+          : style === "ambient"
+          ? [[130.81, 196.0, 246.94], [146.83, 220.0, 261.63]]
+          : [[220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 349.23], [196.0, 246.94, 293.66, 392.0], [164.81, 196.0, 246.94, 329.63]];
+
+        const stepDur = style === "ambient" ? 4.0 : 2.0;
+        const steps = Math.ceil(durationSec / stepDur);
+
+        for (let s = 0; s < steps; s++) {
+          const start = ctxAudio.currentTime + s * stepDur;
+          const chord = chords[s % chords.length];
+          chord.forEach(freq => {
+            const osc = ctxAudio.createOscillator();
+            const g = ctxAudio.createGain();
+            osc.type = style === "upbeat" ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, start);
+            g.gain.setValueAtTime(0.001, start);
+            g.gain.linearRampToValueAtTime(0.09, start + 0.15);
+            g.gain.exponentialRampToValueAtTime(0.015, start + stepDur - 0.05);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(start);
+            osc.stop(start + stepDur);
+            nodes.push(osc);
+          });
+        }
+        return nodes;
+      }
+
+      // ---------- Animation Loop ----------
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+
+        if (state.playing && !state.isExporting) {
+          state.currentTime += dt;
+          if (state.currentTime >= state.duration) state.currentTime = 0;
+          timeScrubber.value = state.currentTime.toFixed(2);
+          timeReadout.textContent = `${state.currentTime.toFixed(1)}s / ${state.duration.toFixed(1)}s`;
+        }
+        if (!state.isExporting) drawFrame(state.currentTime);
+        requestAnimationFrame(tick);
+      }
+
+      // ---------- Video Export (MediaRecorder with Voice + Music Ducking) ----------
+      async function exportVideo() {
+        if (state.isExporting) return;
+        if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+          alert("Tu navegador no soporta MediaRecorder o canvas.captureStream.");
+          return;
+        }
+
+        state.isExporting = true;
+        state.playing = false;
+        stopPreviewAudio();
+        btnPlayPause.textContent = "Reproducir";
+        btnExport.disabled = true;
+        exportBtnLabel.textContent = "Exportando...";
+        exportBox.classList.remove("hidden");
+        exportResultArea.classList.add("hidden");
+        exportStatusTitle.textContent = "Grabando video + audio HD...";
+        exportPercent.textContent = "0%";
+        exportBar.style.width = "0%";
+
+        try {
+          const canvasStream = canvas.captureStream(state.fps);
+          const tracks = [...canvasStream.getVideoTracks()];
+          const hasVoice = Boolean(state.voiceUrl);
+          const hasMusic = Boolean(state.customAudioUrl || state.music !== "none");
+
+          let exportAudioCtx = null;
+          let voiceSourceNode = null;
+          let musicSourceNode = null;
+
+          if (hasVoice || hasMusic) {
+            exportAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const dest = exportAudioCtx.createMediaStreamDestination();
+
+            // Mix Voiceover at 100%
+            if (hasVoice) {
+              const vAudio = new Audio(state.voiceUrl);
+              vAudio.currentTime = 0;
+              voiceSourceNode = exportAudioCtx.createMediaElementSource(vAudio);
+              const vGain = exportAudioCtx.createGain();
+              vGain.gain.value = 1.0;
+              voiceSourceNode.connect(vGain);
+              vGain.connect(dest);
+              vAudio.play().catch(() => {});
+            }
+
+            // Mix Background Music (ducked to 25% if voiceover is active)
+            const duckFactor = hasVoice ? 0.25 : 1.0;
+            if (state.customAudioUrl) {
+              const mAudio = new Audio(state.customAudioUrl);
+              mAudio.currentTime = 0;
+              musicSourceNode = exportAudioCtx.createMediaElementSource(mAudio);
+              const mGain = exportAudioCtx.createGain();
+              mGain.gain.value = 0.7 * duckFactor;
+              musicSourceNode.connect(mGain);
+              mGain.connect(dest);
+              mAudio.play().catch(() => {});
+            } else if (state.music !== "none") {
+              buildProceduralMusic(exportAudioCtx, dest, state.music, state.duration, duckFactor);
+            }
+
+            tracks.push(...dest.stream.getAudioTracks());
+          }
+
+          const combinedStream = new MediaStream(tracks);
+          const mimeCandidates = [
+            "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+            "video/mp4",
+            "video/webm;codecs=vp9,opus",
+            "video/webm;codecs=vp8,opus",
+            "video/webm"
+          ];
+          const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "video/webm";
+          const ext = chosenMime.includes("mp4") ? "mp4" : "webm";
+
+          const recorder = new MediaRecorder(combinedStream, {
+            mimeType: chosenMime,
+            videoBitsPerSecond: 8_000_000
+          });
+
+          const chunks = [];
+          recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          const donePromise = new Promise(resolve => { recorder.onstop = () => resolve(); });
+
+          recorder.start(200);
+          const startPerf = performance.now();
+          const durationMs = state.duration * 1000;
+
+          await new Promise(resolve => {
+            function renderStep() {
+              const elapsed = performance.now() - startPerf;
+              const t = Math.min(state.duration, elapsed / 1000);
+              drawFrame(t);
+              const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+              exportPercent.textContent = `${pct}%`;
+              exportBar.style.width = `${pct}%`;
+              timeReadout.textContent = `${t.toFixed(1)}s / ${state.duration.toFixed(1)}s`;
+              if (elapsed < durationMs) requestAnimationFrame(renderStep);
+              else resolve();
+            }
+            requestAnimationFrame(renderStep);
+          });
+
+          recorder.stop();
+          await donePromise;
+          if (exportAudioCtx) { try { await exportAudioCtx.close(); } catch {} }
+
+          const blob = new Blob(chunks, { type: chosenMime });
+          const url = URL.createObjectURL(blob);
+          const fileName = `video-diario-${getTodayKey()}.${ext}`;
+
+          exportedPreview.src = url;
+          downloadLink.href = url;
+          downloadLink.download = fileName;
+          exportFileInfo.textContent = `${fileName} • ${(blob.size / (1024 * 1024)).toFixed(2)} MB (${ext.toUpperCase()})`;
+          exportStatusTitle.textContent = "Video listo para subir";
+          exportResultArea.classList.remove("hidden");
+          saveCompletedDay(getTodayKey());
+        } catch (err) {
+          exportStatusTitle.textContent = `Error al exportar: ${err.message}`;
+        } finally {
+          state.isExporting = false;
+          btnExport.disabled = false;
+          exportBtnLabel.textContent = "Exportar Video HD";
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            b.classList.remove("bg-[var(--primary)]", "text-[var(--primary-foreground)]");
+            b.classList.add("text-[var(--muted-foreground)]");
+          });
+          btn.classList.add("bg-[var(--primary)]", "text-[var(--primary-foreground)]");
+          btn.classList.remove("text-[var(--muted-foreground)]");
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+        });
+      });
+
+      presetCategory.addEventListener("change", e => applyDailyIdea(e.target.value, false));
+      btnRandomIdea.addEventListener("click", () => applyDailyIdea(presetCategory.value, true));
+
+      inputBadge.addEventListener("input", e => state.badge = e.target.value);
+      inputTitle.addEventListener("input", e => state.title = e.target.value);
+      inputBody.addEventListener("input", e => state.body = e.target.value);
+      inputCta.addEventListener("input", e => state.cta = e.target.value);
+      inputHandle.addEventListener("input", e => state.handle = e.target.value);
+
+      btnGenEdgeVoice.addEventListener("click", generateFreeEdgeVoice);
+      btnCopyScript.addEventListener("click", copyScriptText);
+      ttsProvider.addEventListener("change", populateAiVoices);
+      btnGenAiVoice.addEventListener("click", generateAiVoice);
+      btnRecordMic.addEventListener("click", toggleMicRecording);
+      btnRemoveVoice.addEventListener("click", clearActiveVoice);
+
+      inputVoiceFile.addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (file) setActiveVoice(URL.createObjectURL(file), `Archivo: ${file.name}`, []);
+      });
+
+      ["dragenter", "dragover"].forEach(evt => {
+        voiceDropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          voiceDropZone.classList.add("border-[var(--primary)]");
+        });
+      });
+      ["dragleave", "drop"].forEach(evt => {
+        voiceDropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          voiceDropZone.classList.remove("border-[var(--primary)]");
+        });
+      });
+      voiceDropZone.addEventListener("drop", e => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith("audio/")) {
+          setActiveVoice(URL.createObjectURL(file), `Archivo: ${file.name}`, []);
+        }
+      });
+
+      btnSpeakPreview.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(`${state.title}. ${state.body}. ${state.cta}`);
+        const chosen = window.speechSynthesis.getVoices().find(v => v.name === browserVoiceSelect.value);
+        if (chosen) utter.voice = chosen;
+        utter.rate = 1.05;
+        window.speechSynthesis.speak(utter);
+      });
+
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".theme-btn").forEach(b => { b.classList.remove("border-[var(--primary)]"); b.classList.add("border-[var(--border)]"); });
+          btn.classList.add("border-[var(--primary)]");
+          btn.classList.remove("border-[var(--border)]");
+          state.theme = btn.dataset.theme;
+        });
+      });
+
+      document.querySelectorAll(".aspect-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".aspect-btn").forEach(b => { b.classList.remove("border-[var(--primary)]"); b.classList.add("border-[var(--border)]"); });
+          btn.classList.add("border-[var(--primary)]");
+          btn.classList.remove("border-[var(--border)]");
+          state.aspect = btn.dataset.aspect;
+          syncCanvasSize();
+        });
+      });
+
+      selectSceneMode.addEventListener("change", e => state.sceneMode = e.target.value);
+      selectAnim.addEventListener("change", e => state.anim = e.target.value);
+      selectFont.addEventListener("change", e => state.font = e.target.value);
+      inputAccent.addEventListener("input", e => { state.accent = e.target.value; accentHex.textContent = e.target.value; });
+      inputParticleCount.addEventListener("input", e => {
+        const val = Number(e.target.value);
+        state.particleCount = val;
+        particleVal.textContent = val;
+        initParticles(val);
+      });
+      chkKaraoke.addEventListener("change", e => state.showKaraoke = e.target.checked);
+      chk3D.addEventListener("change", e => state.show3D = e.target.checked);
+      chkProgress.addEventListener("change", e => state.showProgress = e.target.checked);
+      chkWave.addEventListener("change", e => state.showWave = e.target.checked);
+
+      selectDuration.addEventListener("change", e => {
+        state.duration = Number(e.target.value);
+        timeScrubber.max = state.duration;
+        state.currentTime = 0;
+      });
+      selectFps.addEventListener("change", e => state.fps = Number(e.target.value));
+      selectMusic.addEventListener("change", e => state.music = e.target.value);
+
+      btnPlayPause.addEventListener("click", () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? "Pausar" : "Reproducir";
+      });
+      btnRestart.addEventListener("click", () => {
+        state.currentTime = 0;
+        state.playing = true;
+        btnPlayPause.textContent = "Pausar";
+      });
+      timeScrubber.addEventListener("input", e => {
+        state.currentTime = Number(e.target.value);
+        timeReadout.textContent = `${state.currentTime.toFixed(1)}s / ${state.duration.toFixed(1)}s`;
+      });
+
+      btnTestAudio.addEventListener("click", () => {
+        stopPreviewAudio();
+        if (state.customAudioEl) { state.customAudioEl.play().catch(() => {}); return; }
+        if (state.music === "none") return;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        activeSynthNodes = buildProceduralMusic(audioCtx, audioCtx.destination, state.music, 4);
+      });
+
+      document.getElementById("inputLogo").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => { state.logoImg = img; document.getElementById("btnClearLogo").classList.remove("hidden"); };
+        img.src = URL.createObjectURL(file);
+      });
+      document.getElementById("btnClearLogo").addEventListener("click", () => {
+        state.logoImg = null;
+        document.getElementById("inputLogo").value = "";
+        document.getElementById("btnClearLogo").classList.add("hidden");
+      });
+
+      document.getElementById("inputAudioFile").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state.customAudioUrl = URL.createObjectURL(file);
+        state.customAudioEl = new Audio(state.customAudioUrl);
+        document.getElementById("btnClearAudio").classList.remove("hidden");
+      });
+      document.getElementById("btnClearAudio").addEventListener("click", () => {
+        stopPreviewAudio();
+        state.customAudioUrl = null;
+        state.customAudioEl = null;
+        document.getElementById("inputAudioFile").value = "";
+        document.getElementById("btnClearAudio").classList.add("hidden");
+      });
+
+      document.getElementById("btnMarkToday").addEventListener("click", () => saveCompletedDay(getTodayKey()));
+      btnExport.addEventListener("click", exportVideo);
+
+      // ---------- Init ----------
+      populateEdgeVoices();
+      populateAiVoices();
+      checkLocalTtsServer();
+      initParticles(state.particleCount);
+      syncCanvasSize();
+      applyDailyIdea("dato", false);
+      renderCalendar();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
