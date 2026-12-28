@@ -5,6 +5,7 @@ Carpeta en línea para almacenar, reproducir y descargar los videos animados dia
 - **Reproductor en línea (GitHub Pages)**: https://adrianlopez12.github.io/videos-diarios/
 - **Carpeta de videos**: [`videos/`](./videos/)
 - **Aplicación Studio**: [`studio/`](./studio/) — integrada con **HyperFrames**, **FFmpeg**, **Whisper** y **Edge TTS**.
+- **Reglas de producción viral**: [`REGLAS_VIDEOS_VIRALES.md`](./REGLAS_VIDEOS_VIRALES.md) — estándar obligatorio de pacing, safe zone TikTok, animación GSAP/HyperFrames, subtítulos Whisper y diseño sonoro.
 
 ## Videos publicados
 
