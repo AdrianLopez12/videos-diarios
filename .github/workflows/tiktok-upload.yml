@@ -8,6 +8,7 @@ on:
         required: true
         type: choice
         options:
+          - avengers_vs_gta6_2026.mp4
           - el_villano_de_la_gelatina.mp4
           - el_ascensor_comedia.mp4
           - tu_yo_de_2027.mp4
