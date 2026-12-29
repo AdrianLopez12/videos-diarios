@@ -1,5 +1,18 @@
 [
   {
+    "id": "tu-yo-de-2027",
+    "title": "Tu Yo de 2027 — Fin de Año (75 s)",
+    "date": "2026-12-29",
+    "category": "Cinemática 3D Emotiva",
+    "duration": "75 s",
+    "resolution": "1080×1920",
+    "size": "15.2 MB",
+    "voice": "Multi-voz es-MX-JorgeNeural (narrador, Yo de 2026 y Yo de 2027)",
+    "description": "Historia emotiva de fin de año en 3D (Three.js + HyperFrames + GSAP) que transita de azules fríos a luz dorada cálida: encuentro en un balcón con tu versión de 2027, diálogo natural, reloj 11:59 PM, apretón de manos a medianoche con ola de luz dorada, disolución en 140 partículas luminosas, piano ambiental en aumento y '2027' en el horizonte.",
+    "src": "./videos/tu_yo_de_2027.mp4",
+    "poster": "./videos/tu_yo_de_2027_poster.jpg"
+  },
+  {
     "id": "vice-city-2027-maletin",
     "title": "Vice City 2027 — El Maletín (75 s)",
     "date": "2026-12-28",

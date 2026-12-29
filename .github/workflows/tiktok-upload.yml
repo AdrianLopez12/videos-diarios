@@ -8,6 +8,7 @@ on:
         required: true
         type: choice
         options:
+          - tu_yo_de_2027.mp4
           - vice_city_2027_maletin.mp4
           - roblox_autobus_tiempo_congelado.mp4
           - gta6_secreto_casa_simulacion.mp4
