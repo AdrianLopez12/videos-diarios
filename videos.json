@@ -1,5 +1,18 @@
 [
   {
+    "id": "el-villano-de-la-gelatina",
+    "title": "El Villano de la Gelatina (72 s · Sin Música)",
+    "date": "2026-12-29",
+    "category": "Comedia Viral Animada",
+    "duration": "72 s",
+    "resolution": "1080×1920",
+    "size": "4.4 MB",
+    "voice": "Multi-voz es-MX-JorgeNeural + Foley realista (sin música para TikTok)",
+    "description": "Inicio explosivo desde el segundo 0 con puerta metálica pateada bajo luz roja y humo. Sin música de fondo (solo voces limpias y foley realista: pasos, maletín, seguros, lonchera pastel, guantes, vasito de gelatina y tropiezo con la silla), listo para agregar audio viral directo en TikTok.",
+    "src": "./videos/el_villano_de_la_gelatina.mp4",
+    "poster": "./videos/el_villano_gelatina_poster.jpg"
+  },
+  {
     "id": "el-ascensor-comedia",
     "title": "El Ascensor — Contraste Seco (70 s)",
     "date": "2026-12-29",

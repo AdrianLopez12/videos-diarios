@@ -8,6 +8,7 @@ on:
         required: true
         type: choice
         options:
+          - el_villano_de_la_gelatina.mp4
           - el_ascensor_comedia.mp4
           - tu_yo_de_2027.mp4
           - vice_city_2027_maletin.mp4
