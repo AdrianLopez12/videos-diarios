@@ -11,6 +11,7 @@ Carpeta en línea para almacenar, reproducir y descargar los videos animados dia
 
 | Fecha | Video | Duración | Resolución |
 | --- | --- | --- | --- |
+| 2026-12-29 | [El Ascensor — Contraste Seco (70 s)](./videos/el_ascensor_comedia.mp4) | 70 s | 1080×1920 |
 | 2026-12-29 | [Tu Yo de 2027 — Fin de Año (75 s)](./videos/tu_yo_de_2027.mp4) | 75 s | 1080×1920 |
 | 2026-12-28 | [Vice City 2027 — El Maletín (75 s)](./videos/vice_city_2027_maletin.mp4) | 75 s | 1080×1920 |
 | 2026-12-28 | [El Autobús en el Tiempo Congelado (3D Roblox)](./videos/roblox_autobus_tiempo_congelado.mp4) | 15 s | 1080×1920 |

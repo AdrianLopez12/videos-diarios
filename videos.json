@@ -1,5 +1,18 @@
 [
   {
+    "id": "el-ascensor-comedia",
+    "title": "El Ascensor — Contraste Seco (70 s)",
+    "date": "2026-12-29",
+    "category": "Comedia Viral Animada",
+    "duration": "70 s",
+    "resolution": "1080×1920",
+    "size": "6.4 MB",
+    "voice": "Multi-voz es-MX-JorgeNeural (joven dramático, señor impasible y narrador)",
+    "description": "Comedia de contraste seco en un ascensor moderno de acero cepillado (HyperFrames + GSAP): joven dramático cae de rodillas en P3, frenazo y botón rojo SOS en P6, luces LED moradas ocultas en el maletín y clímax operático del señor en P9, y pose ultra seria frente a vecinos confundidos en P12.",
+    "src": "./videos/el_ascensor_comedia.mp4",
+    "poster": "./videos/el_ascensor_poster.jpg"
+  },
+  {
     "id": "tu-yo-de-2027",
     "title": "Tu Yo de 2027 — Fin de Año (75 s)",
     "date": "2026-12-29",

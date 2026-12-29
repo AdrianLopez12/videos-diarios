@@ -8,6 +8,7 @@ on:
         required: true
         type: choice
         options:
+          - el_ascensor_comedia.mp4
           - tu_yo_de_2027.mp4
           - vice_city_2027_maletin.mp4
           - roblox_autobus_tiempo_congelado.mp4
