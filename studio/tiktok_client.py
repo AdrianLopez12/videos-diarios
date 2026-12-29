@@ -51,13 +51,18 @@ def _load_state() -> dict:
     else:
         data = {}
 
-    # Environment variables take precedence if provided
+    # Environment variables take precedence if provided (e.g. GitHub Actions Secrets)
     if os.environ.get("TIKTOK_CLIENT_KEY"):
         data["client_key"] = os.environ["TIKTOK_CLIENT_KEY"].strip()
     if os.environ.get("TIKTOK_CLIENT_SECRET"):
         data["client_secret"] = os.environ["TIKTOK_CLIENT_SECRET"].strip()
     if os.environ.get("TIKTOK_REDIRECT_URI"):
         data["redirect_uri"] = os.environ["TIKTOK_REDIRECT_URI"].strip()
+    if os.environ.get("TIKTOK_REFRESH_TOKEN"):
+        data["refresh_token"] = os.environ["TIKTOK_REFRESH_TOKEN"].strip()
+    if os.environ.get("TIKTOK_ACCESS_TOKEN"):
+        data["access_token"] = os.environ["TIKTOK_ACCESS_TOKEN"].strip()
+        data.setdefault("expires_at", time.time() + 3600)
     data.setdefault("redirect_uri", DEFAULT_REDIRECT_URI)
     return data
 

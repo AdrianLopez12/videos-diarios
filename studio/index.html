@@ -2058,13 +2058,58 @@
         }
       }
 
+      let isStaticStudio = false;
+      const TT_REDIRECT_URI = "https://adrianlopez12.github.io/videos-diarios/tiktok-callback.html";
+      const GH_ACTIONS_URL = "https://github.com/AdrianLopez12/videos-diarios/actions/workflows/tiktok-upload.yml";
+
+      async function safeJson(res) {
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (!ct.includes("application/json")) {
+          isStaticStudio = true;
+          throw new Error("STATIC_MODE");
+        }
+        return res.json();
+      }
+
+      async function loadStaticVideosFallback() {
+        try {
+          const r = await fetch("../videos.json", { cache: "no-store" });
+          if (!r.ok) return;
+          const items = await r.json();
+          if (Array.isArray(items) && items.length && ttRepoVideoSelect) {
+            ttRepoVideoSelect.innerHTML = `<option value="">— Elegir un video publicado (${items.length}) —</option>`;
+            items.forEach((v, i) => {
+              const name = (v.src || "").split("/").pop() || v.id;
+              const opt = document.createElement("option");
+              opt.value = name;
+              opt.textContent = `${v.title} (${v.size || v.duration || ""})`;
+              if (i === 0) opt.selected = true;
+              ttRepoVideoSelect.appendChild(opt);
+            });
+          }
+        } catch {}
+      }
+
       async function refreshTikTokStatus() {
         try {
           const res = await fetch("/api/tiktok/status", { cache: "no-store" });
-          if (!res.ok) return;
-          const st = await res.json();
+          if (!res.ok) {
+            isStaticStudio = true;
+            await loadStaticVideosFallback();
+            if (ttStatusMsg) {
+              ttStatusMsg.innerHTML = `ℹ️ Estás viendo Studio en <strong>GitHub Pages</strong> (sin servidor Python local). Ya cargué tus videos publicados. Puedes pulsar <strong>Autorizar mi TikTok</strong> aquí mismo y subir con 1 clic desde <a href="${GH_ACTIONS_URL}" target="_blank" style="text-decoration:underline;font-weight:700;">GitHub Actions →</a>.`;
+            }
+            return;
+          }
+          const st = await safeJson(res);
           renderTikTokState(st);
-        } catch {}
+        } catch {
+          isStaticStudio = true;
+          await loadStaticVideosFallback();
+          if (ttStatusMsg) {
+            ttStatusMsg.innerHTML = `ℹ️ Estás en <strong>GitHub Pages</strong> (modo web estático). Para subir borradores sin instalar nada en tu PC, usa el flujo de <a href="${GH_ACTIONS_URL}" target="_blank" style="text-decoration:underline;font-weight:700;">GitHub Actions →</a> (o corre <code>python3 studio/server.py</code> en local).`;
+          }
+        }
       }
 
       async function sendBlobToTikTokInbox(blob, mime) {
@@ -2079,12 +2124,16 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ video_base64: b64, mime, mode: "inbox", caption }),
           });
-          const data = await res.json();
+          const data = await safeJson(res);
           if (!res.ok) throw new Error(data.error || "No se pudo subir a TikTok");
           ttStatusMsg.textContent = `✅ ${data.message} (ID: ${data.publish_id})`;
           exportStatusTitle.textContent = "¡Enviado a la bandeja de tu TikTok!";
         } catch (err) {
-          ttStatusMsg.textContent = "Error enviando a TikTok: " + err.message;
+          if (err.message === "STATIC_MODE") {
+            ttStatusMsg.innerHTML = `Para subir desde la nube sin PC local, usa <a href="${GH_ACTIONS_URL}" target="_blank" style="text-decoration:underline;font-weight:700;">GitHub Actions →</a> (con tus GitHub Secrets).`;
+          } else {
+            ttStatusMsg.textContent = "Error enviando a TikTok: " + err.message;
+          }
         }
       }
 
@@ -2101,18 +2150,39 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ client_key, client_secret }),
           });
-          const st = await res.json();
+          const st = await safeJson(res);
           if (!res.ok) throw new Error(st.error || "Error guardando llaves");
           renderTikTokState(st);
           ttStatusMsg.textContent = "Llaves guardadas localmente. Ahora pulsa «Autorizar mi TikTok».";
         } catch (err) {
-          ttStatusMsg.textContent = "Error: " + err.message;
+          if (err.message === "STATIC_MODE") {
+            ttStatusMsg.innerHTML = `GitHub Pages es estático y no guarda secretos (por seguridad). Guarda <code>TIKTOK_CLIENT_KEY</code> y <code>TIKTOK_CLIENT_SECRET</code> en <a href="https://github.com/AdrianLopez12/videos-diarios/settings/secrets/actions" target="_blank" style="text-decoration:underline;font-weight:700;">GitHub → Secrets → Actions</a> o abre Studio con <code>python3 studio/server.py</code> en <code>http://localhost:8000</code>.`;
+          } else {
+            ttStatusMsg.textContent = "Error: " + err.message;
+          }
         }
       });
 
       document.getElementById("btnTtConnect")?.addEventListener("click", async () => {
         const ck = document.getElementById("ttClientKey").value.trim();
         const cs = document.getElementById("ttClientSecret").value.trim();
+        if (isStaticStudio) {
+          if (!ck) {
+            ttStatusMsg.textContent = "Ingresa tu Client Key de TikTok for Developers primero.";
+            return;
+          }
+          const stateTok = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
+            client_key: ck,
+            response_type: "code",
+            scope: "user.info.basic,video.upload",
+            redirect_uri: TT_REDIRECT_URI,
+            state: stateTok,
+          }).toString().replace(/%2C/g, ",");
+          window.open(url, "_blank", "noopener");
+          ttStatusMsg.innerHTML = `✅ Se abrió la autorización oficial de TikTok. Al aceptar, copia el <strong>código</strong> que te muestra <code>tiktok-callback.html</code> y pégalo en <a href="${GH_ACTIONS_URL}" target="_blank" style="text-decoration:underline;font-weight:700;">GitHub Actions → oauth_code</a>.`;
+          return;
+        }
         try {
           if (ck && cs) {
             await fetch("/api/tiktok/config", {
@@ -2126,12 +2196,17 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ scopes: "user.info.basic,video.upload" }),
           });
-          const data = await res.json();
+          const data = await safeJson(res);
           if (!res.ok) throw new Error(data.error || "Faltan llaves");
           window.open(data.auth_url, "_blank", "noopener");
           ttStatusMsg.textContent = "Se abrió TikTok para autorizar. Al aceptar, se conectará solo o podrás pegar el código aquí.";
         } catch (err) {
-          ttStatusMsg.textContent = "Error: " + err.message;
+          if (err.message === "STATIC_MODE" && ck) {
+            isStaticStudio = true;
+            document.getElementById("btnTtConnect").click();
+          } else {
+            ttStatusMsg.textContent = "Error: " + err.message;
+          }
         }
       });
 
@@ -2145,12 +2220,16 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ code }),
           });
-          const st = await res.json();
+          const st = await safeJson(res);
           if (!res.ok) throw new Error(st.error || "Error canjeando código");
           renderTikTokState(st);
           ttStatusMsg.textContent = "✅ ¡Cuenta de TikTok vinculada! Ya puedes enviar videos a tu celular.";
         } catch (err) {
-          ttStatusMsg.textContent = "Error: " + err.message;
+          if (err.message === "STATIC_MODE") {
+            ttStatusMsg.innerHTML = `En GitHub Pages, pega ese código en el campo <code>oauth_code</code> de <a href="${GH_ACTIONS_URL}" target="_blank" style="text-decoration:underline;font-weight:700;">GitHub Actions → Run workflow</a>.`;
+          } else {
+            ttStatusMsg.textContent = "Error: " + err.message;
+          }
         }
       });
 
@@ -2171,6 +2250,12 @@
           ttStatusMsg.textContent = "Elige un video de /videos o selecciona un archivo MP4.";
           return;
         }
+        if (isStaticStudio) {
+          try { await navigator.clipboard.writeText(caption); } catch {}
+          window.open(GH_ACTIONS_URL, "_blank", "noopener");
+          ttStatusMsg.innerHTML = `✅ Se abrió <strong>GitHub Actions</strong> para subir <code>${repoVideo}</code> a tu TikTok (descripción copiada). Elige el video y pulsa <strong>Run workflow</strong>.`;
+          return;
+        }
         ttStatusMsg.textContent = `Enviando ${repoVideo} a la bandeja de tu TikTok…`;
         try {
           const res = await fetch("/api/tiktok/upload", {
@@ -2178,12 +2263,18 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ repo_video: repoVideo, mode: "inbox", caption }),
           });
-          const data = await res.json();
+          const data = await safeJson(res);
           if (!res.ok) throw new Error(data.error || "Error subiendo a TikTok");
           try { await navigator.clipboard.writeText(caption); } catch {}
           ttStatusMsg.textContent = `✅ ${data.message} (Descripción copiada al portapapeles · ID: ${data.publish_id})`;
         } catch (err) {
-          ttStatusMsg.textContent = "Error: " + err.message;
+          if (err.message === "STATIC_MODE") {
+            isStaticStudio = true;
+            window.open(GH_ACTIONS_URL, "_blank", "noopener");
+            ttStatusMsg.innerHTML = `✅ Se abrió <strong>GitHub Actions</strong> para subir <code>${repoVideo}</code> a tu TikTok sin servidor local.`;
+          } else {
+            ttStatusMsg.textContent = "Error: " + err.message;
+          }
         }
       });
 

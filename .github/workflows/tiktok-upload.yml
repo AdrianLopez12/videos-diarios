@@ -1,0 +1,78 @@
+name: Subir video a TikTok (Bandeja al celular)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Video de la carpeta videos/ a enviar a tu TikTok"
+        required: true
+        type: choice
+        options:
+          - vice_city_2027_maletin.mp4
+          - roblox_autobus_tiempo_congelado.mp4
+          - gta6_secreto_casa_simulacion.mp4
+          - avengers_doomsday_5_datos.mp4
+          - segunda_guerra_mundial_claves.mp4
+          - segunda_guerra_mundial_animada.mp4
+      caption:
+        description: "Descripción / hashtags de referencia (opcional)"
+        required: false
+        default: ""
+        type: string
+      oauth_code:
+        description: "Solo la 1ra vez: pega el código OAuth si aún no guardas TIKTOK_REFRESH_TOKEN"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Subir borrador a TikTok Inbox
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_REDIRECT_URI: https://adrianlopez12.github.io/videos-diarios/tiktok-callback.html
+          OAUTH_CODE: ${{ inputs.oauth_code }}
+          VIDEO_FILE: ${{ inputs.video }}
+          CAPTION: ${{ inputs.caption }}
+        run: |
+          python3 - <<'PY'
+          import os, sys, json
+          sys.path.insert(0, "studio")
+          import tiktok_client as tc
+
+          if not os.environ.get("TIKTOK_CLIENT_KEY") or not os.environ.get("TIKTOK_CLIENT_SECRET"):
+              raise SystemExit(
+                  "Faltan secrets en GitHub: TIKTOK_CLIENT_KEY y TIKTOK_CLIENT_SECRET.\n"
+                  "Agrégalos en Settings -> Secrets and variables -> Actions."
+              )
+
+          code = os.environ.get("OAUTH_CODE", "").strip()
+          if code:
+              print("Canjeando código OAuth con TikTok...")
+              tc.exchange_code(code)
+              st = tc._load_state()
+              rt = st.get("refresh_token", "")
+              if rt:
+                  print("✅ OAuth OK. Guarda este refresh_token en GitHub Secret TIKTOK_REFRESH_TOKEN:")
+                  print("   (por seguridad está enmascarado; si lo usas con server.py local se guarda automático)")
+          elif not os.environ.get("TIKTOK_REFRESH_TOKEN"):
+              raise SystemExit(
+                  "Falta TIKTOK_REFRESH_TOKEN en GitHub Secrets o pegar un oauth_code válido al ejecutar."
+              )
+
+          video_path = os.path.join("videos", os.environ["VIDEO_FILE"])
+          res = tc.upload_video_to_tiktok(video_path, mode="inbox", caption=os.environ.get("CAPTION", ""))
+          print("Resultado TikTok:", json.dumps(res, ensure_ascii=False, indent=2))
+          PY
