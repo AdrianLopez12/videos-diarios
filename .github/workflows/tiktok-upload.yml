@@ -8,6 +8,7 @@ on:
         required: true
         type: choice
         options:
+          - dune_3_funciones_3am.mp4
           - avengers_vs_gta6_2026.mp4
           - el_villano_de_la_gelatina.mp4
           - el_ascensor_comedia.mp4

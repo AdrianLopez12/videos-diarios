@@ -11,6 +11,7 @@ Carpeta en línea para almacenar, reproducir y descargar los videos animados dia
 
 | Fecha | Video | Duración | Resolución |
 | --- | --- | --- | --- |
+| 2026-12-30 | [Dune: Parte Tres — Funciones a las 3 A.M. (78 s · Sin Música)](./videos/dune_3_funciones_3am.mp4) | 78 s | 1080×1920 |
 | 2026-12-29 | [Avengers: Doomsday vs. GTA 6 (75 s · Sin Música)](./videos/avengers_vs_gta6_2026.mp4) | 75 s | 1080×1920 |
 | 2026-12-29 | [El Villano de la Gelatina (72 s · Sin Música)](./videos/el_villano_de_la_gelatina.mp4) | 72 s | 1080×1920 |
 | 2026-12-29 | [El Ascensor — Contraste Seco (70 s)](./videos/el_ascensor_comedia.mp4) | 70 s | 1080×1920 |

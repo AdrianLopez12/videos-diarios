@@ -1,5 +1,18 @@
 [
   {
+    "id": "dune-3-funciones-3am",
+    "title": "Dune: Parte Tres — Funciones a las 3 A.M. (78 s · Sin Música)",
+    "date": "2026-12-30",
+    "category": "Documental Viral Animado",
+    "duration": "78 s",
+    "resolution": "1080×1920",
+    "size": "5.6 MB",
+    "voice": "es-MX-JorgeNeural enérgico + viento desértico e impactos SFX (sin música)",
+    "description": "Documental viral en paleta desértica ámbar/dorada (HyperFrames + GSAP) con re-ganchos cada 10–15 s: funciones a las 3 A.M. en IMAX, récord de $116M en 10 días, $30M en Navidad con salas 70mm agotadas, paradoja de taquilla ($270M vs $356.7M, 40% solo IMAX) y jugada secreta de Warner (Verano 2024) vs Disney (Mayo 2025) sobre el 18 de diciembre.",
+    "src": "./videos/dune_3_funciones_3am.mp4",
+    "poster": "./videos/dune_3_funciones_3am_poster.jpg"
+  },
+  {
     "id": "avengers-vs-gta6-2026",
     "title": "Avengers: Doomsday vs. GTA 6 (75 s · Sin Música)",
     "date": "2026-12-29",
